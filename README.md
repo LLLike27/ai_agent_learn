@@ -2,6 +2,22 @@
 
 AI Agent 学习项目 - 使用 LangChain + MCP + Anthropic API
 
+## 学习课程
+
+本项目是基于以下课程的学习实践：
+
+📚 **AI Agent 完整学习课程** - 由 [QuarkGluonPlasma](https://github.com/QuarkGluonPlasma) 提供
+
+- **源码仓库**: [ai-agent-course-code](https://github.com/QuarkGluonPlasma/ai-agent-course-code)
+- **课程内容**:
+  - LangChain 框架详解
+  - AI Agent 设计与实现
+  - Model Context Protocol (MCP) 应用
+  - 多种 LLM 提供商集成
+  - 实战项目开发
+
+强烈推荐学习这个课程，获取完整的知识体系和最佳实践！
+
 ## 项目结构
 
 ```
