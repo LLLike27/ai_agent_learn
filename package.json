@@ -1,0 +1,22 @@
+{
+  "name": "ai_agent_learn",
+  "version": "1.0.0",
+  "description": "AI Agent 学习项目 - 使用 LangChain + MCP + Anthropic API",
+  "main": "index.js",
+  "scripts": {
+    "test:hello": "node tool-test/src/hello-langchain.mjs",
+    "test:anthropic": "node tool-test/src/test-anthropic.mjs",
+    "test:mcp": "node tool-test/src/mcp-test.mjs",
+    "test:langchain-mcp": "node tool-test/src/langchain-mcp-test.mjs"
+  },
+  "keywords": [
+    "ai",
+    "agent",
+    "langchain",
+    "mcp",
+    "anthropic",
+    "openai"
+  ],
+  "author": "AI Agent Learn",
+  "license": "ISC"
+}
