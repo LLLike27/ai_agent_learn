@@ -3,7 +3,7 @@ import { ChatOpenAI } from '@langchain/openai';
 dotenv.config();
 
 const model = new ChatOpenAI({
-    modelName: process.env.OPENAI_MODEL_NAME || "qwen-coder-turbo",
+    modelName: process.env.OPENAI_MODEL_NAME,
     apiKey: process.env.OPENAI_API_KEY,
     configuration: {
         baseURL: process.env.OPENAI_BASE_URL,

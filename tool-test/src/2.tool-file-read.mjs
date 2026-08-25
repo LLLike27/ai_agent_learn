@@ -1,3 +1,15 @@
+/**
+ * 整体流程
+1.初始化大模型
+2.创建工具函数，并绑定到到模型
+3.设定人设以及用户问题
+4.执行第一轮调用，并放在历史中，拿到toolcalls，存在则代表大模型想要继续执行
+5.循环toolcalls，依次调用对应的工具，并拿到执行的结果
+6.将工具执行结果以及工具id存储到历史对话
+7.根据历史记录再次进行调用，并输出最终结果
+
+ */
+
 import 'dotenv/config';
 import { ChatOpenAI } from '@langchain/openai';
 import { tool } from '@langchain/core/tools';
@@ -6,7 +18,7 @@ import fs from 'node:fs/promises';
 import { z } from 'zod';
 
 const model = new ChatOpenAI({
-    modelName: process.env.OPENAI_MODEL_NAME || "qwen-coder-turbo",
+    modelName: process.env.OPENAI_MODEL_NAME,
     apiKey: process.env.OPENAI_API_KEY,
     temperature: 0,
     configuration: {
@@ -46,11 +58,11 @@ const messages = [
 可用工具：
 - read_file: 读取文件内容（使用此工具来获取文件内容）
 `),
-    new HumanMessage('请读取 src/tool-file-read.mjs 文件内容并解释代码')
+    new HumanMessage('请读取 src/2.tool-file-read.mjs 文件内容并解释代码')
 ];
 
 let response = await modelWithTools.invoke(messages);
-// console.log(response);
+console.log(response);
 
 messages.push(response);
 

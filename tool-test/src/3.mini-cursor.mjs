@@ -1,15 +1,25 @@
 import 'dotenv/config';
-import { ChatAnthropic  } from '@langchain/anthropic';
+import { ChatAnthropic } from '@langchain/anthropic';
+import { ChatOpenAI } from '@langchain/openai';
 import { HumanMessage, SystemMessage, ToolMessage } from '@langchain/core/messages';
-import { executeCommandTool, listDirectoryTool, readFileTool, writeFileTool } from './all-tools.mjs';
+import { executeCommandTool, listDirectoryTool, readFileTool, writeFileTool } from './3.2all-tools.mjs';
 import chalk from 'chalk';
 
-const model = new ChatAnthropic({
-    model: process.env.ANTHROPIC_MODEL || "",
-    apiKey: process.env.ANTHROPIC_API_KEY,
+// const model = new ChatAnthropic({
+//     model: process.env.ANTHROPIC_MODEL || "",
+//     apiKey: process.env.ANTHROPIC_API_KEY,
+//     temperature: 0,
+//     configuration: {
+//         baseURL: process.env.ANTHROPIC_BASE_URL,
+//     },
+// });
+
+const model = new ChatOpenAI({
+    modelName: process.env.OPENAI_MODEL_NAME,
+    apiKey: process.env.OPENAI_API_KEY,
     temperature: 0,
     configuration: {
-        baseURL: process.env.ANTHROPIC_BASE_URL,
+        baseURL: process.env.OPENAI_BASE_URL,
     },
 });
 
@@ -62,6 +72,7 @@ async function runAgentWithTools(query, maxIterations = 30) {
             return response.content;
         }
 
+
         // 执行工具调用
         for (const toolCall of response.tool_calls) {
             const foundTool = tools.find(t => t.name === toolCall.name);
@@ -104,7 +115,7 @@ const case1 = `创建一个功能丰富的 React TodoList 应用：
 `;
 
 try {
-  await runAgentWithTools(case1);
+    await runAgentWithTools(case1);
 } catch (error) {
-  console.error(`\n❌ 错误: ${error.message}\n`);
+    console.error(`\n❌ 错误: ${error.message}\n`);
 }

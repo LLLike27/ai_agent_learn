@@ -44,7 +44,7 @@ AI Agent 学习项目 - 使用 LangChain + MCP + Anthropic API
 ```bash
 OPENAI_API_KEY='your-api-key'
 OPENAI_BASE_URL='https://dashscope.aliyuncs.com/compatible-mode/v1'
-OPENAI_MODEL_NAME='qwen-plus'
+OPENAI_MODEL_NAME='glm-5.2'
 ```
 
 ### 2. Anthropic 配置

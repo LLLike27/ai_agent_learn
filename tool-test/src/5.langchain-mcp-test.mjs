@@ -1,32 +1,43 @@
 import 'dotenv/config';
 import { MultiServerMCPClient } from '@langchain/mcp-adapters';
-import {ChatAnthropic } from '@langchain/anthropic';
+import { ChatAnthropic } from '@langchain/anthropic';
+import { ChatOpenAI } from '@langchain/openai';
 import chalk from 'chalk';
 import { HumanMessage, SystemMessage, ToolMessage } from '@langchain/core/messages';
 
-const model = new ChatAnthropic({ 
-    model: process.env.ANTHROPIC_MODEL || "",
-    apiKey: process.env.ANTHROPIC_API_KEY,
+const model = new ChatOpenAI({
+    modelName: process.env.OPENAI_MODEL_NAME,
+    apiKey: process.env.OPENAI_API_KEY,
     temperature: 0,
     configuration: {
-        baseURL: process.env.ANTHROPIC_BASE_URL,
+        baseURL: process.env.OPENAI_BASE_URL,
     },
 });
+// const model = new ChatAnthropic({
+//     model: process.env.ANTHROPIC_MODEL || "",
+//     apiKey: process.env.ANTHROPIC_API_KEY,
+//     temperature: 0,
+//     configuration: {
+//         baseURL: process.env.ANTHROPIC_BASE_URL,
+//     },
+// });
 
 const mcpClient = new MultiServerMCPClient({
     mcpServers: {
         'my-mcp-server': {
             command: "node",
             args: [
-                "./src/my-mcp-server.mjs"
+                "./src/4.my-mcp-server.mjs"
             ]
         }
     }
 });
 
 const tools = await mcpClient.getTools();
-const modelWithTools = model.bindTools(tools);
+// console.log(tools);
 
+const modelWithTools = model.bindTools(tools);
+// console.log(modelWithTools);
 const res = await mcpClient.listResources();
 
 let resourceContent = '';
@@ -73,7 +84,7 @@ async function runAgentWithTools(query, maxIterations = 30) {
 }
 
 
-// await runAgentWithTools("查一下用户 001 的信息");
-await runAgentWithTools("MCP Server 的使用指南是什么");
+await runAgentWithTools("查一下用户 001 的信息");
+// await runAgentWithTools("MCP Server 的使用指南是什么");
 
 await mcpClient.close();

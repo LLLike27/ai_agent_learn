@@ -1,15 +1,15 @@
 import 'dotenv/config';
 import { MultiServerMCPClient } from '@langchain/mcp-adapters';
-import { ChatAnthropic } from '@langchain/anthropic';
+import { ChatOpenAI } from '@langchain/openai';
 import chalk from 'chalk';
 import { HumanMessage, SystemMessage, ToolMessage } from '@langchain/core/messages';
 
-const model = new ChatAnthropic({
-    model: process.env.ANTHROPIC_MODEL || "",
-    apiKey: process.env.ANTHROPIC_API_KEY,
+const model = new ChatOpenAI({
+    modelName: process.env.OPENAI_MODEL_NAME,
+    apiKey: process.env.OPENAI_API_KEY,
     temperature: 0,
     configuration: {
-        baseURL: process.env.ANTHROPIC_BASE_URL,
+        baseURL: process.env.OPENAI_BASE_URL,
     },
 });
 
@@ -18,11 +18,11 @@ const mcpClient = new MultiServerMCPClient({
         'my-mcp-server': {
             command: "node",
             args: [
-                "./src/my-mcp-server.mjs"
+                "./src/4.my-mcp-server.mjs"
             ]
         },
         "amap-maps-streamableHTTP": {
-             "url": "https://mcp.amap.com/mcp?key=" + process.env.AMAP_MAPS_API_KEY
+            "url": "https://mcp.amap.com/mcp?key=" + process.env.AMAP_MAPS_API_KEY
         },
         "filesystem": {
             "command": "npx",
@@ -109,8 +109,6 @@ async function runAgentWithTools(query, maxIterations = 30) {
 // await runAgentWithTools("北京南站附近的5个酒店，以及去的路线，路线规划生成文档保存到 D:\Chapter 的一个 md 文件");
 // await runAgentWithTools("北京南站附近的酒店，最近的 3 个酒店，拿到酒店图片，打开浏览器，展示每个酒店的图片，每个 tab 一个 url 展示，并且在把那个页面标题改为酒店名");
 
-// [控制台标识] 高德地图API今日已超限，改用本地服务测试
-console.log(chalk.bgYellow('[控制台标识] ℹ️ 高德地图API今日配额已超限，改用本地MCP Server和文件系统测试'));
 await runAgentWithTools("查询用户001的信息，然后把结果保存到 D:\\Chapter\\user_001.md 文件中");
 
 // await mcpClient.close();
