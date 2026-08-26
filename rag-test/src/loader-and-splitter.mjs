@@ -13,9 +13,9 @@ const cheerioLoader = new CheerioWebBaseLoader(
 const documents = await cheerioLoader.load();
 
 const textSplitter = new RecursiveCharacterTextSplitter({
-    chunkSize: 400,  // 每个分块的字符数
-    chunkOverlap: 50,  // 分块之间的重叠字符数
-    separators: ["。","！","？"],  // 分割符，优先使用段落分隔
+  chunkSize: 400,  // 每个分块的字符数
+  chunkOverlap: 50,  // 分块之间的重叠字符数
+  separators: ["。", "！", "？"],  // 分割符，优先使用段落分隔
 });
 
 const splitDocuments = await textSplitter.splitDocuments(documents);
