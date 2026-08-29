@@ -22,7 +22,7 @@ import { z } from 'zod';
 // 1. 初始化 LLM 模型
 // ============================================
 const model = new ChatOpenAI({
-    modelName: process.env.MODEL_NAME || "qwen-coder-turbo",  // 模型名称，默认使用通义千问
+    modelName: process.env.OPENAI_MODEL_NAME || "qwen-coder-turbo",  // 模型名称，默认使用通义千问
     apiKey: process.env.OPENAI_API_KEY,                        // API 密钥
     temperature: 0,  // 温度参数：0 = 输出最确定/保守，1 = 输出更随机/创造性
     configuration: {
