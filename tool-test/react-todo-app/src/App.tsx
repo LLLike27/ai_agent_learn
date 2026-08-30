@@ -1,70 +1,86 @@
+// ============================================
+// TodoList 应用根组件
+// 演示 React 函数组件 + TypeScript + Hooks 的完整用法
+// 功能：添加、删除、编辑、标记完成、分类筛选、统计、localStorage 持久化
+// ============================================
+
+// useState：管理组件状态（待办列表、输入框、筛选条件等）
+// useEffect：副作用钩子，用于数据持久化（保存到 localStorage）
+// useRef：引用 DOM 元素，用于编辑时自动聚焦输入框
 import { useState, useEffect, useRef } from 'react'
+// 引入组件样式
 import './App.css'
 
+// Todo 接口：定义单个待办事项的数据结构
 interface Todo {
-  id: number
-  text: string
-  completed: boolean
-  createdAt: number
+  id: number        // 唯一标识（用 Date.now() 生成）
+  text: string      // 待办内容
+  completed: boolean // 是否已完成
+  createdAt: number // 创建时间戳
 }
 
+// 筛选类型：all（全部）| active（进行中）| completed（已完成）
 type FilterType = 'all' | 'active' | 'completed'
 
+// localStorage 存储键名
 const STORAGE_KEY = 'react-todo-app-todos'
 
 function App() {
+  // 待办列表状态：初始值从 localStorage 读取，实现数据持久化
   const [todos, setTodos] = useState<Todo[]>(() => {
     try {
       const stored = localStorage.getItem(STORAGE_KEY)
+      // 有缓存则解析 JSON，无则返回空数组
       return stored ? JSON.parse(stored) : []
     } catch {
+      // 解析失败时返回空数组，避免页面崩溃
       return []
     }
   })
-  const [inputText, setInputText] = useState('')
-  const [filter, setFilter] = useState<FilterType>('all')
-  const [editingId, setEditingId] = useState<number | null>(null)
-  const [editText, setEditText] = useState('')
-  const editInputRef = useRef<HTMLInputElement>(null)
+  const [inputText, setInputText] = useState('')            // 输入框文本
+  const [filter, setFilter] = useState<FilterType>('all')   // 当前筛选类型
+  const [editingId, setEditingId] = useState<number | null>(null) // 正在编辑的 todo ID
+  const [editText, setEditText] = useState('')              // 编辑框中的文本
+  const editInputRef = useRef<HTMLInputElement>(null)        // 编辑输入框的引用，用于自动聚焦
 
-  // localStorage 持久化
+  // localStorage 持久化：每次 todos 变化时自动保存
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(todos))
   }, [todos])
 
-  // 编辑时自动聚焦
+  // 编辑时自动聚焦：当 editingId 变化（进入编辑模式）时聚焦编辑框
   useEffect(() => {
     if (editingId !== null && editInputRef.current) {
-      editInputRef.current.focus()
-      editInputRef.current.select()
+      editInputRef.current.focus()   // 聚焦
+      editInputRef.current.select()  // 选中已有文本，方便直接替换
     }
   }, [editingId])
 
   // 添加 todo
   const handleAdd = () => {
     const trimmed = inputText.trim()
-    if (!trimmed) return
+    if (!trimmed) return // 空内容不添加
     const newTodo: Todo = {
-      id: Date.now(),
+      id: Date.now(),  // 以当前时间戳作为唯一 ID
       text: trimmed,
       completed: false,
       createdAt: Date.now(),
     }
-    setTodos(prev => [newTodo, ...prev])
-    setInputText('')
+    setTodos(prev => [newTodo, ...prev]) // 新 todo 插入到列表最前面
+    setInputText('') // 清空输入框
   }
 
-  // 回车添加
+  // 回车键添加
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter') handleAdd()
   }
 
-  // 删除 todo
+  // 删除 todo：按 id 过滤掉目标项
   const handleDelete = (id: number) => {
     setTodos(prev => prev.filter(todo => todo.id !== id))
   }
 
-  // 切换完成状态
+  // 切换完成状态：按 id 找到目标项，取反其 completed
   const handleToggle = (id: number) => {
     setTodos(prev =>
       prev.map(todo =>
@@ -73,7 +89,7 @@ function App() {
     )
   }
 
-  // 开始编辑
+  // 开始编辑：设置 editingId 并把当前文本填入编辑框
   const handleStartEdit = (todo: Todo) => {
     setEditingId(todo.id)
     setEditText(todo.text)
@@ -83,51 +99,52 @@ function App() {
   const handleSaveEdit = () => {
     const trimmed = editText.trim()
     if (trimmed) {
+      // 更新对应 todo 的文本
       setTodos(prev =>
         prev.map(todo =>
           todo.id === editingId ? { ...todo, text: trimmed } : todo
         )
       )
     }
-    setEditingId(null)
+    setEditingId(null) // 退出编辑模式
     setEditText('')
   }
 
-  // 取消编辑
+  // 取消编辑：不保存，直接退出编辑模式
   const handleCancelEdit = () => {
     setEditingId(null)
     setEditText('')
   }
 
-  // 编辑输入框键盘事件
+  // 编辑输入框键盘事件：Enter 保存，Escape 取消
   const handleEditKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter') handleSaveEdit()
     if (e.key === 'Escape') handleCancelEdit()
   }
 
-  // 清除已完成
+  // 清除所有已完成的 todo
   const handleClearCompleted = () => {
     setTodos(prev => prev.filter(todo => !todo.completed))
   }
 
-  // 切换全部完成/全部未完成
+  // 切换全部完成/全部取消完成
   const handleToggleAll = () => {
-    const allCompleted = todos.every(t => t.completed)
+    const allCompleted = todos.every(t => t.completed) // 检查是否全部已完成
     setTodos(prev => prev.map(todo => ({ ...todo, completed: !allCompleted })))
   }
 
-  // 筛选
+  // 根据筛选条件过滤 todo 列表
   const filteredTodos = todos.filter(todo => {
-    if (filter === 'active') return !todo.completed
-    if (filter === 'completed') return todo.completed
-    return true
+    if (filter === 'active') return !todo.completed    // 仅显示未完成
+    if (filter === 'completed') return todo.completed  // 仅显示已完成
+    return true // 'all' 显示全部
   })
 
-  // 统计
-  const total = todos.length
-  const completedCount = todos.filter(t => t.completed).length
-  const activeCount = total - completedCount
-  const progress = total > 0 ? Math.round((completedCount / total) * 100) : 0
+  // 统计数据
+  const total = todos.length                                    // 总数
+  const completedCount = todos.filter(t => t.completed).length  // 已完成数
+  const activeCount = total - completedCount                    // 进行中数
+  const progress = total > 0 ? Math.round((completedCount / total) * 100) : 0  // 完成百分比
 
   return (
     <div className="app">
@@ -165,7 +182,7 @@ function App() {
         <div className="progress-bar-container">
           <div
             className="progress-bar-fill"
-            style={{ width: `${progress}%` }}
+            style={{ width: `${progress}%` }} // 动态宽度
           />
         </div>
 
@@ -176,21 +193,21 @@ function App() {
             className="todo-input"
             placeholder="输入新的待办事项..."
             value={inputText}
-            onChange={e => setInputText(e.target.value)}
-            onKeyDown={handleKeyDown}
+            onChange={e => setInputText(e.target.value)} // 受控组件：输入变化时更新状态
+            onKeyDown={handleKeyDown}                     // 回车提交
           />
           <button className="btn-add" onClick={handleAdd} disabled={!inputText.trim()}>
             <span>添加</span>
           </button>
         </div>
 
-        {/* 工具栏 */}
+        {/* 工具栏：筛选 + 批量操作 */}
         <div className="toolbar">
           <div className="filter-group">
             {(['all', 'active', 'completed'] as FilterType[]).map(f => (
               <button
                 key={f}
-                className={`filter-btn ${filter === f ? 'active' : ''}`}
+                className={`filter-btn ${filter === f ? 'active' : ''}`} // 当前选中高亮
                 onClick={() => setFilter(f)}
               >
                 {f === 'all' ? '全部' : f === 'active' ? '进行中' : '已完成'}
@@ -217,6 +234,7 @@ function App() {
 
         {/* Todo 列表 */}
         <ul className="todo-list">
+          {/* 空状态提示 */}
           {filteredTodos.length === 0 && (
             <li className="empty-state">
               <div className="empty-icon">📋</div>
@@ -235,7 +253,7 @@ function App() {
               }`}
             >
               <div className="todo-item-inner">
-                {/* 复选框 */}
+                {/* 复选框：点击切换完成状态 */}
                 <button
                   className={`checkbox ${todo.completed ? 'checked' : ''}`}
                   onClick={() => handleToggle(todo.id)}
@@ -255,28 +273,28 @@ function App() {
                   )}
                 </button>
 
-                {/* 文本 / 编辑框 */}
+                {/* 文本 / 编辑框：双击进入编辑模式 */}
                 {editingId === todo.id ? (
                   <input
-                    ref={editInputRef}
+                    ref={editInputRef}    // 连接 useRef，用于自动聚焦
                     type="text"
                     className="edit-input"
                     value={editText}
-                    onChange={e => setEditText(e.target.value)}
-                    onKeyDown={handleEditKeyDown}
-                    onBlur={handleSaveEdit}
+                    onChange={e => setEditText(e.target.value)} // 编辑文本变化
+                    onKeyDown={handleEditKeyDown}               // Enter 保存 / Escape 取消
+                    onBlur={handleSaveEdit}                     // 失焦时自动保存
                   />
                 ) : (
                   <span
                     className="todo-text"
-                    onDoubleClick={() => handleStartEdit(todo)}
+                    onDoubleClick={() => handleStartEdit(todo)} // 双击进入编辑
                     title="双击编辑"
                   >
                     {todo.text}
                   </span>
                 )}
 
-                {/* 操作按钮 */}
+                {/* 操作按钮：编辑模式下显示保存/取消，否则显示编辑/删除 */}
                 {editingId === todo.id ? (
                   <div className="edit-actions">
                     <button className="btn-icon btn-save" onClick={handleSaveEdit}>
@@ -327,7 +345,7 @@ function App() {
           ))}
         </ul>
 
-        {/* 底部 */}
+        {/* 底部提示 */}
         <footer className="todo-footer">
           <span className="footer-hint">💡 双击待办可编辑文字</span>
         </footer>

@@ -1,0 +1,456 @@
+/* ============================================================
+   Todo 应用组件样式 — 页面布局、卡片、输入区、列表与操作交互
+   ============================================================ */
+
+/* ===== 全局重置 ===== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+
+/* ===== 渐变背景 ===== */
+/* 外层容器：全屏居中，并播放缓慢移动的渐变背景动画 */
+.app {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background-size: 200% 200%;
+  animation: gradientShift 15s ease infinite;
+}
+
+/* 背景渐变色在水平和垂直方向循环移动 */
+@keyframes gradientShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* ===== 卡片容器 ===== */
+/* 半透明毛玻璃效果的白色卡片，承载整个 Todo 应用 */
+.todo-card {
+  width: 100%;
+  max-width: 560px;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(20px);
+  border-radius: 24px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.2);
+  overflow: hidden;
+  padding: 32px;
+}
+
+/* ===== 标题 ===== */
+/* 标题区域：居中排版，与下方内容留白 */
+.todo-header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+/* 主标题：渐变文字，营造品牌色效果 */
+.todo-title {
+  font-size: 28px;
+  font-weight: 800;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* 副标题：小字号灰色说明文字 */
+.todo-subtitle {
+  font-size: 14px;
+  color: #999;
+  margin-top: 4px;
+}
+
+/* ===== 统计栏 ===== */
+/* 统计栏：横向均分展示各项统计数据的浅色圆角条 */
+.stats-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 16px;
+  background: linear-gradient(135deg, #f8f9ff, #f0f0ff);
+  border-radius: 16px;
+  margin-bottom: 20px;
+}
+
+/* 单个统计项：纵向排列数字与标签，各占等宽 */
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+}
+
+/* 统计数字：大号粗体突出显示 */
+.stat-number {
+  font-size: 28px;
+  font-weight: 800;
+  color: #333;
+}
+
+/* 进行中 / 已完成数量的强调色 */
+.stat-active { color: #667eea; }
+.stat-done { color: #52c41a; }
+
+/* 统计标签：小字号灰色说明 */
+.stat-label {
+  font-size: 12px;
+  color: #999;
+  font-weight: 500;
+}
+
+/* 统计项之间的细分隔线 */
+.stat-divider {
+  width: 1px;
+  height: 32px;
+  background: #e0e0e0;
+}
+
+/* ===== 输入区 ===== */
+/* 输入框与添加按钮的水平布局 */
+.input-area {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+/* 文本输入框：浅灰底圆角输入，聚焦时高亮边框 */
+.todo-input {
+  flex: 1;
+  padding: 14px 18px;
+  font-size: 15px;
+  border: 2px solid #e8e8e8;
+  border-radius: 12px;
+  outline: none;
+  transition: all 0.3s ease;
+  background: #fafafa;
+}
+
+/* 聚焦态：主题色边框 + 柔和外发光 */
+.todo-input:focus {
+  border-color: #667eea;
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+}
+
+/* 添加按钮：主题渐变色的实心按钮 */
+.btn-add {
+  padding: 14px 24px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  white-space: nowrap;
+}
+
+/* 悬浮：按钮上浮并投射主题色阴影 */
+.btn-add:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+}
+
+/* 按下：按钮回到原位 */
+.btn-add:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+/* 禁用态：半透明并禁用鼠标点击 */
+.btn-add:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ===== 筛选标签 ===== */
+/* 筛选标签条：左排筛选按钮，右端对齐清除按钮 */
+.filter-tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+/* 单个筛选标签：默认描边灰字，可换行堆叠 */
+.filter-tab {
+  padding: 8px 18px;
+  font-size: 13px;
+  font-weight: 600;
+  border: 2px solid #e8e8e8;
+  background: transparent;
+  color: #888;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+/* 悬浮：边框与文字变为主题色 */
+.filter-tab:hover {
+  border-color: #667eea;
+  color: #667eea;
+}
+
+/* 选中态：主题渐变填充的反白标签 */
+.filter-tab.active {
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  border-color: transparent;
+  color: #fff;
+}
+
+/* 清除已完成按钮：右对齐的红色描边按钮 */
+.btn-clear {
+  margin-left: auto;
+  padding: 8px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #ff6b6b;
+  background: transparent;
+  border: 2px solid #ffd0d0;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+/* 悬浮：淡红底并加深描边 */
+.btn-clear:hover {
+  background: #fff5f5;
+  border-color: #ff6b6b;
+}
+
+/* ===== Todo 列表 ===== */
+/* 列表容器：纵向排列、项间留出间距 */
+.todo-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ===== 单个 Todo 项 ===== */
+/* 单项卡片：白底圆角、带左侧滑入动画 */
+.todo-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: #fff;
+  border: 2px solid #f0f0f0;
+  border-radius: 14px;
+  transition: all 0.3s ease;
+  animation: slideIn 0.4s ease forwards;
+  position: relative;
+  overflow: hidden;
+}
+
+/* 新条目自左侧淡入滑入 */
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* 悬浮：项右移并出现浅色描边与阴影 */
+.todo-item:hover {
+  border-color: #d0d0ff;
+  box-shadow: 0 4px 16px rgba(102, 126, 234, 0.15);
+  transform: translateX(4px);
+}
+
+/* 完成状态 */
+/* 已完成：浅绿背景 + 文字删除线置灰 */
+.todo-item.completed {
+  background: #f8fff8;
+  border-color: #d9f7d9;
+}
+
+.todo-item.completed .todo-text {
+  text-decoration: line-through;
+  color: #bbb;
+}
+
+/* 编辑状态 */
+/* 编辑中：主题色边框并带柔和外发光 */
+.todo-item.editing {
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.12);
+}
+
+/* ===== 复选框 ===== */
+/* 圆形复选框：描边圆形按钮，点击切换勾选 */
+.checkbox {
+  width: 26px;
+  height: 26px;
+  border: 2px solid #ddd;
+  border-radius: 50%;
+  background: #fff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  flex-shrink: 0;
+  padding: 0;
+}
+
+/* 悬浮：描边变主题色并轻微放大 */
+.checkbox:hover {
+  border-color: #667eea;
+  transform: scale(1.1);
+}
+
+/* 勾选态：主题渐变实心填充 */
+.checkbox.checked {
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  border-color: transparent;
+}
+
+/* 勾选图标：白色对勾，出现时播放弹出动画 */
+.check-icon {
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  animation: pop 0.3s ease;
+}
+
+/* 对勾弹出动画：先缩小再回弹到原大小 */
+@keyframes pop {
+  0% { transform: scale(0); }
+  50% { transform: scale(1.3); }
+  100% { transform: scale(1); }
+}
+
+/* ===== Todo 文本 ===== */
+/* 任务文本：可点击、自动换行的正文内容 */
+.todo-text {
+  flex: 1;
+  font-size: 15px;
+  color: #333;
+  cursor: pointer;
+  word-break: break-word;
+  line-height: 1.5;
+}
+
+/* ===== 编辑输入框 ===== */
+/* 双击编辑时的内联输入框：主题色边框 */
+.edit-input {
+  flex: 1;
+  padding: 8px 12px;
+  font-size: 15px;
+  border: 2px solid #667eea;
+  border-radius: 8px;
+  outline: none;
+  background: #fff;
+}
+
+/* ===== 操作按钮 ===== */
+/* 操作按钮组：默认隐藏，悬浮单项时淡入显示 */
+.todo-actions {
+  display: flex;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.todo-item:hover .todo-actions {
+  opacity: 1;
+}
+
+/* 图标按钮：方形透明按钮，悬浮时放大并带底色 */
+.btn-icon {
+  width: 34px;
+  height: 34px;
+  border: none;
+  background: transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+/* 编辑按钮悬浮：淡黄色底 */
+.btn-edit:hover {
+  background: #fff8e1;
+  transform: scale(1.15);
+}
+
+/* 删除按钮悬浮：淡红色底 */
+.btn-delete:hover {
+  background: #fff0f0;
+  transform: scale(1.15);
+}
+
+/* ===== 空状态 ===== */
+/* 空列表提示：居中显示大图标与灰色文案 */
+.empty-state {
+  text-align: center;
+  padding: 48px 20px;
+  color: #ccc;
+}
+
+/* 空状态大图标 */
+.empty-icon {
+  font-size: 48px;
+  display: block;
+  margin-bottom: 12px;
+}
+
+/* 空状态提示文案 */
+.empty-state p {
+  font-size: 14px;
+  color: #bbb;
+}
+
+/* ===== 底部 ===== */
+/* 页脚：上边框分隔的居中灰色小字 */
+.todo-footer {
+  margin-top: 20px;
+  text-align: center;
+  font-size: 12px;
+  color: #ccc;
+  padding-top: 16px;
+  border-top: 1px solid #f0f0f0;
+}
+
+/* ===== 响应式 ===== */
+/* 窄屏适配：压缩卡片内边距与字号，输入区改为纵向堆叠 */
+@media (max-width: 600px) {
+  .todo-card {
+    padding: 20px;
+    border-radius: 20px;
+  }
+
+  .todo-title {
+    font-size: 24px;
+  }
+
+  .stat-number {
+    font-size: 22px;
+  }
+
+  .input-area {
+    flex-direction: column;
+  }
+
+  .btn-add {
+    width: 100%;
+  }
+}

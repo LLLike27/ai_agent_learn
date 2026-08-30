@@ -1,22 +1,37 @@
+/**
+ * summarization-memory2.mjs —— 记忆策略：摘要总结（基于 token 计数）
+ * 与 summarization-memory.mjs 的区别：
+ *   不按"消息条数"判断，而是用 js-tiktoken 统计历史的总 token 数，
+ *   超过阈值后触发总结，并只保留最近（约 keepRecentTokens）的消息。
+ * 这样能更精确地控制上下文窗口的占用。
+ */
+
+// 加载 .env 环境变量
 import 'dotenv/config';
+// 引入 OpenAI 兼容的 Chat 模型（用于生成回答与摘要）
 import { ChatOpenAI } from "@langchain/openai";
+// 引入内存消息历史
 import { InMemoryChatMessageHistory } from "@langchain/core/chat_history";
+// 引入消息类型与 getBufferString（把消息数组拼成纯文本）
 import { HumanMessage, SystemMessage, AIMessage, getBufferString } from "@langchain/core/messages";
+// 引入 js-tiktoken：用 OpenAI 的 BPE 分词器统计 token 数量
 import { getEncoding } from "js-tiktoken";
 
+// 初始化 Chat 模型
 const model = new ChatOpenAI({
-  modelName: process.env.OPENAI_MODEL_NAME,
-  apiKey: process.env.OPENAI_API_KEY,
-  temperature: 0,
+  modelName: process.env.OPENAI_MODEL_NAME, // 对话模型名称
+  apiKey: process.env.OPENAI_API_KEY,       // API 密钥
+  temperature: 0,                           // 温度：越低回答越稳定
   configuration: {
-    baseURL: process.env.OPENAI_BASE_URL,
+    baseURL: process.env.OPENAI_BASE_URL,   // OpenAI 兼容接口地址（可指向代理）
   },
 });
 
-// 计算消息数组的总 token 数量
+// 计算一组消息的总 token 数：逐条编码内容并累加长度
 function countTokens(messages, encoder) {
   let total = 0;
   for (const msg of messages) {
+    // 内容可能是字符串或结构化对象，统一转成字符串再编码
     const content = typeof msg.content === 'string' ? msg.content : JSON.stringify(msg.content);
     total += encoder.encode(content).length;
   }
@@ -25,10 +40,12 @@ function countTokens(messages, encoder) {
 
 // ========== 总结策略演示（基于 token 计数） ==========
 async function summarizationMemoryDemo() {
+  // 内存消息历史：保存当前会话的所有消息
   const history = new InMemoryChatMessageHistory();
   const maxTokens = 200; // 超过 200 个 token 时触发总结
   const keepRecentTokens = 80; // 保留最近消息的 token 数量（约占总数的 40%）
 
+  // 使用 cl100k_base 分词器（OpenAI 通用编码）
   const enc = getEncoding("cl100k_base");
 
   const messages = [
@@ -53,6 +70,7 @@ async function summarizationMemoryDemo() {
     }
   }
 
+// 取回历史中的全部消息，并统计总 token 数
   let allMessages = await history.getMessages();
 
   const totalTokens = countTokens(allMessages, enc);
@@ -106,10 +124,12 @@ async function summarizationMemoryDemo() {
 
 summarizationMemoryDemo().catch(console.error);
 
-// 总结历史对话的函数
+// 总结历史对话的函数：把一批旧消息交给 LLM 生成一段摘要
 async function summarizeHistory(messages) {
+  // 没有消息可总结时直接返回空串
   if (messages.length === 0) return "";
 
+  // getBufferString 把消息数组转成"用户: ...\n助手: ..."的纯文本
   const conversationText = getBufferString(messages, {
     humanPrefix: "用户",
     aiPrefix: "助手",

@@ -1,16 +1,24 @@
+/* ============================================
+   全局基础样式
+   重置默认边距、设置全局字体和根容器尺寸
+   ============================================ */
+
+/* 全局重置：清除所有元素的默认外边距/内边距，统一盒模型 */
 * {
   margin: 0;
   padding: 0;
-  box-sizing: border-box;
+  box-sizing: border-box; /* 宽高包含 padding 和 border，布局更直观 */
 }
 
+/* 全局字体与文字渲染 */
 body {
-  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; /* 依次回退的字体栈 */
+  -webkit-font-smoothing: antialiased;      /* Chrome/Safari 文字抗锯齿 */
+  -moz-osx-font-smoothing: grayscale;       /* Firefox (Mac) 文字抗锯齿 */
 }
 
+/* React 根挂载节点：占满整个视口高度和宽度 */
 #root {
-  min-height: 100vh;
+  min-height: 100vh; /* 至少占满一屏高度 */
   width: 100%;
 }

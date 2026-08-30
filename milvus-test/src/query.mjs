@@ -14,6 +14,7 @@ import "dotenv/config";
 
 // 导入 Milvus SDK：客户端，以及相似度度量枚举 MetricType
 import { MilvusClient, MetricType } from '@zilliz/milvus2-sdk-node';
+// 导入 LangChain 的 OpenAI Embedding 模型（把文本转成向量）
 import { OpenAIEmbeddings } from "@langchain/openai";
 
 /**

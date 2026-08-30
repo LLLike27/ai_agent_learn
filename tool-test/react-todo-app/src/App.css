@@ -1,3 +1,9 @@
+/* ============================================
+   TodoList 应用全部样式
+   包含：渐变背景、卡片容器、统计栏、进度条、输入框、筛选按钮、列表项、复选框、动画效果
+   以及移动端响应式适配
+   ============================================ */
+
 /* ==================== 全局重置 & 背景 ==================== */
 * {
   margin: 0;
@@ -28,7 +34,7 @@ body {
   padding: 40px 20px;
   background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #a855f7 100%);
   background-size: 200% 200%;
-  animation: gradientShift 12s ease infinite;
+  animation: gradientShift 12s ease infinite; /* 背景动画：渐变色缓慢移动 */
 }
 
 @keyframes gradientShift {
@@ -41,12 +47,12 @@ body {
 .todo-card {
   width: 100%;
   max-width: 620px;
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(20px);
+  background: rgba(255, 255, 255, 0.95);         /* 半透明白色背景 */
+  backdrop-filter: blur(20px);                    /* 毛玻璃效果 */
   border-radius: 24px;
   box-shadow:
-    0 20px 60px rgba(0, 0, 0, 0.3),
-    0 0 0 1px rgba(255, 255, 255, 0.2);
+    0 20px 60px rgba(0, 0, 0, 0.3),              /* 大阴影提升立体感 */
+    0 0 0 1px rgba(255, 255, 255, 0.2);           /* 内发光边框 */
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -97,9 +103,9 @@ body {
   line-height: 1;
 }
 
-.stat-active { color: #667eea; }
-.stat-done { color: #22c55e; }
-.stat-progress { color: #a855f7; }
+.stat-active { color: #667eea; }  /* 进行中 - 蓝色 */
+.stat-done { color: #22c55e; }    /* 已完成 - 绿色 */
+.stat-progress { color: #a855f7; } /* 完成率 - 紫色 */
 
 .stat-label {
   font-size: 12px;
@@ -126,8 +132,8 @@ body {
   height: 100%;
   background: linear-gradient(90deg, #667eea, #a855f7);
   border-radius: 0 4px 4px 0;
-  transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 0 10px rgba(168, 85, 247, 0.5);
+  transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1); /* 平滑过渡动画 */
+  box-shadow: 0 0 10px rgba(168, 85, 247, 0.5);       /* 发光效果 */
 }
 
 /* ==================== 输入区域 ==================== */
@@ -155,8 +161,8 @@ body {
 }
 
 .todo-input:focus {
-  border-color: #667eea;
-  box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.12);
+  border-color: #667eea;                                    /* 聚焦时蓝紫色边框 */
+  box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.12);         /* 聚焦光晕 */
   background: #fff;
 }
 
@@ -175,12 +181,12 @@ body {
 }
 
 .btn-add:hover:not(:disabled) {
-  transform: translateY(-2px);
+  transform: translateY(-2px);   /* 悬停时轻微上浮 */
   box-shadow: 0 6px 20px rgba(102, 126, 234, 0.45);
 }
 
 .btn-add:active:not(:disabled) {
-  transform: translateY(0);
+  transform: translateY(0);      /* 点击时复位 */
 }
 
 .btn-add:disabled {
@@ -224,8 +230,8 @@ body {
 }
 
 .filter-btn.active {
-  background: #fff;
-  color: #667eea;
+  background: #fff;              /* 选中项白色背景 */
+  color: #667eea;                /* 选中文字蓝色 */
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
 
@@ -265,12 +271,13 @@ body {
 .todo-list {
   list-style: none;
   padding: 0 36px;
-  max-height: 420px;
+  max-height: 420px;             /* 列表最大高度，超出滚动 */
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: rgba(0, 0, 0, 0.15) transparent;
 }
 
+/* 自定义滚动条样式（Webkit 浏览器） */
 .todo-list::-webkit-scrollbar {
   width: 6px;
 }
@@ -304,13 +311,13 @@ body {
   background: rgba(255, 255, 255, 0.6);
   border: 1px solid rgba(0, 0, 0, 0.04);
   transition: all 0.3s ease;
-  animation: slideIn 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  animation: slideIn 0.35s cubic-bezier(0.4, 0, 0.2, 1); /* 新项出现动画 */
 }
 
 @keyframes slideIn {
   from {
     opacity: 0;
-    transform: translateX(-20px);
+    transform: translateX(-20px); /* 从左侧滑入 */
   }
   to {
     opacity: 1;
@@ -321,15 +328,15 @@ body {
 .todo-item:hover {
   background: #fff;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-  transform: translateY(-1px);
+  transform: translateY(-1px);    /* 悬停上浮 */
 }
 
 .todo-item.completed {
-  opacity: 0.6;
+  opacity: 0.6;                   /* 已完成的项半透明 */
 }
 
 .todo-item.completed .todo-text {
-  text-decoration: line-through;
+  text-decoration: line-through;  /* 已完成文字加删除线 */
   color: #999;
 }
 
@@ -352,7 +359,7 @@ body {
   height: 24px;
   min-width: 24px;
   border: 2px solid #d0d0d0;
-  border-radius: 50%;
+  border-radius: 50%;            /* 圆形复选框 */
   background: #fff;
   cursor: pointer;
   display: flex;
@@ -364,11 +371,11 @@ body {
 
 .checkbox:hover {
   border-color: #667eea;
-  transform: scale(1.1);
+  transform: scale(1.1);         /* 悬停放大 */
 }
 
 .checkbox.checked {
-  background: linear-gradient(135deg, #667eea, #764ba2);
+  background: linear-gradient(135deg, #667eea, #764ba2); /* 选中时渐变填充 */
   border-color: transparent;
 }
 
@@ -376,7 +383,7 @@ body {
   width: 14px;
   height: 14px;
   color: #fff;
-  animation: popIn 0.3s ease;
+  animation: popIn 0.3s ease;    /* 勾选图标弹出动画 */
 }
 
 @keyframes popIn {
@@ -395,7 +402,7 @@ body {
   color: #1a1a2e;
   line-height: 1.5;
   cursor: pointer;
-  word-break: break-word;
+  word-break: break-word;       /* 长单词自动换行 */
   transition: color 0.3s ease;
 }
 
@@ -418,7 +425,7 @@ body {
 .edit-actions {
   display: flex;
   gap: 4px;
-  flex-shrink: 0;
+  flex-shrink: 0;               /* 防止按钮被压缩 */
 }
 
 .btn-icon {
@@ -489,6 +496,7 @@ body {
 }
 
 /* ==================== 响应式 ==================== */
+/* 屏幕宽度小于 600px 时调整布局，适配手机 */
 @media (max-width: 600px) {
   .todo-header {
     padding: 28px 24px 20px;
@@ -508,7 +516,7 @@ body {
 
   .input-section {
     padding: 16px 24px 8px;
-    flex-direction: column;
+    flex-direction: column;  /* 输入框和按钮改为上下排列 */
   }
 
   .btn-add {

@@ -1,22 +1,36 @@
+/**
+ * summarization-memory.mjs —— 记忆策略：摘要总结（Summarization）
+ * 演示：当对话消息过多时，让 LLM 把早期旧消息总结成一段摘要，
+ * 只保留最近的消息，从而控制历史长度、节省 token，同时不丢失关键信息。
+ * 这是 LangChain InMemoryChatMessageHistory + 总结策略的简化版实现。
+ */
+
+// 加载 .env 环境变量（OPENAI_API_KEY、OPENAI_BASE_URL、OPENAI_MODEL_NAME 等）
 import 'dotenv/config';
+// 引入 OpenAI 兼容的 Chat 模型（用于生成回答与摘要）
 import { ChatOpenAI } from "@langchain/openai";
+// 引入内存消息历史：在程序内存中保存多轮对话
 import { InMemoryChatMessageHistory } from "@langchain/core/chat_history";
+// 引入消息类型（Human 用户 / System 系统 / AI 助手）与 getBufferString（把消息数组拼成纯文本）
 import { HumanMessage, SystemMessage, AIMessage, getBufferString } from "@langchain/core/messages";
 
+// 初始化 Chat 模型：模型名 / Key / 温度（0 = 输出更确定）取自环境变量
 const model = new ChatOpenAI({
-  modelName: process.env.OPENAI_MODEL_NAME,
-  apiKey: process.env.OPENAI_API_KEY,
-  temperature: 0,
+  modelName: process.env.OPENAI_MODEL_NAME, // 对话模型名称
+  apiKey: process.env.OPENAI_API_KEY,       // API 密钥
+  temperature: 0,                           // 温度：越低回答越稳定
   configuration: {
-    baseURL: process.env.OPENAI_BASE_URL,
+    baseURL: process.env.OPENAI_BASE_URL,   // OpenAI 兼容接口地址（可指向代理）
   },
 });
 
 // ========== 总结策略演示 ==========
 async function summarizationMemoryDemo() {
+  // 内存消息历史：保存当前会话的所有消息
   const history = new InMemoryChatMessageHistory();
   const maxMessages = 6; // 超过 6 条消息时触发总结
 
+  // 模拟一段关于"红烧肉"的多轮对话（人类消息 + 助手消息交替）
   const messages = [
     { type: 'human', content: '我想学做红烧肉，你能教我吗？' },
     { type: 'ai', content: '当然可以！红烧肉是一道经典的中式菜肴。首先需要准备五花肉、冰糖、生抽、老抽、料酒等材料。' },
@@ -39,6 +53,7 @@ async function summarizationMemoryDemo() {
     }
   }
 
+  // 取出历史中保存的全部消息
   let allMessages = await history.getMessages();
 
   console.log(`原始消息数量: ${allMessages.length}`);
@@ -75,10 +90,12 @@ async function summarizationMemoryDemo() {
 
 summarizationMemoryDemo().catch(console.error);
 
-// 总结历史对话的函数
+// 总结历史对话的函数：把一批旧消息交给 LLM 生成一段摘要
 async function summarizeHistory(messages) {
+  // 没有消息可总结时直接返回空串
   if (messages.length === 0) return "";
 
+  // getBufferString 把消息数组转成"用户: ...\n助手: ..."的纯文本
   const conversationText = getBufferString(messages, {
     humanPrefix: "用户",
     aiPrefix: "助手",

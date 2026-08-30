@@ -1,13 +1,20 @@
-import 'dotenv/config';
-import { ChatOpenAI } from '@langchain/openai';
-import { z } from 'zod';
+/**
+ * 文件：stream/stream-with-structured-output.mjs
+ * 演示：withStructuredOutput() 的流式版本。
+ * 思路：withStructuredOutput(schema) 内部会用"工具调用"约束模型输出；
+ *       stream() 时每个 chunk 都是"已按 schema 解析好的 partial 对象"
+ *       （字段随输出进度逐步补全，最后一个 chunk 最完整）。
+ */
+import 'dotenv/config'; // 加载 .env 环境变量
+import { ChatOpenAI } from '@langchain/openai'; // LangChain 大模型客户端
+import { z } from 'zod'; // 数据校验库，用于声明输出结构
 
 const model = new ChatOpenAI({
-    modelName: process.env.OPENAI_MODEL_NAME,
-    apiKey: process.env.OPENAI_API_KEY,
-    temperature: 0,
+    modelName: process.env.OPENAI_MODEL_NAME, // 模型名称，从 .env 读取
+    apiKey: process.env.OPENAI_API_KEY, // API 密钥，从 .env 读取
+    temperature: 0, // 温度 0，输出稳定
     configuration: {
-        baseURL: process.env.OPENAI_BASE_URL,
+        baseURL: process.env.OPENAI_BASE_URL, // 自定义接口地址
     },
 });
 
@@ -22,6 +29,7 @@ const schema = z.object({
     biography: z.string().describe("简短传记")
 });
 
+// 生成结构化输出模型：基于 schema 自动约束模型输出
 const structuredModel = model.withStructuredOutput(schema);
 
 const prompt = `详细介绍莫扎特的信息。`;
@@ -29,19 +37,19 @@ const prompt = `详细介绍莫扎特的信息。`;
 console.log("🌊 流式结构化输出演示（withStructuredOutput）\n");
 
 try {
-    const stream = await structuredModel.stream(prompt);
+    const stream = await structuredModel.stream(prompt); // 流式请求，chunk 为 partial 结构化对象
 
     let chunkCount = 0;
-    let result = null;
+    let result = null; // 保存最后一个（最完整的）chunk
 
     console.log("📡 接收流式数据:\n");
 
     for await (const chunk of stream) {
         chunkCount++;
-        result = chunk;
+        result = chunk; // 每次覆盖，结束时即最新/最完整的解析结果
 
         console.log(`[Chunk ${chunkCount}]`);
-        console.log(JSON.stringify(chunk, null, 2));
+        console.log(JSON.stringify(chunk, null, 2)); // 打印当前 partial 解析对象
     }
 
     console.log(`\n✅ 共接收 ${chunkCount} 个数据块\n`);
