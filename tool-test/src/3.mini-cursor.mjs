@@ -7,13 +7,13 @@
 // 导入环境变量配置（.env）
 import 'dotenv/config';
 // ChatAnthropic：LangChain 的 Anthropic（Claude）模型封装（当前未启用）
-import { ChatAnthropic } from '@langchain/anthropic';
+// import { ChatAnthropic } from '@langchain/anthropic';
 // ChatOpenAI：LangChain 的 OpenAI 兼容模型封装（实际使用）
 import { ChatOpenAI } from '@langchain/openai';
 // 消息类型：系统提示、用户消息、工具结果
 import { HumanMessage, SystemMessage, ToolMessage } from '@langchain/core/messages';
 // 复用 3.2all-tools.mjs 中封装的 4 个工具
-import { executeCommandTool, listDirectoryTool, readFileTool, writeFileTool } from './3.2all-tools.mjs';
+import { executeCommandTool, listDirectoryTool, readFileTool, writeFileTool, deleteFileTool, renameFileTool } from './3.2all-tools.mjs';
 // chalk：终端彩色输出库，让日志更醒目
 import chalk from 'chalk';
 
@@ -44,6 +44,8 @@ const tools = [
     writeFileTool,      // 写入文件
     executeCommandTool, // 执行系统命令
     listDirectoryTool,  // 列出目录
+    deleteFileTool,     // 删除文件
+    renameFileTool,     // 重命名文件
 ];
 
 // 绑定工具到模型：告诉 LLM 有哪些工具可用
@@ -62,7 +64,8 @@ async function runAgentWithTools(query, maxIterations = 30) {
 2. write_file: 写入文件
 3. execute_command: 执行命令（支持 workingDirectory 参数）
 4. list_directory: 列出目录
-
+5. delete_file: 删除文件
+6. rename_file: 重命名文件
 重要规则 - execute_command：
 - workingDirectory 参数会自动切换到指定目录
 - 当使用 workingDirectory 时，绝对不要在 command 中使用 cd
@@ -129,6 +132,8 @@ const case1 = `创建一个功能丰富的 React TodoList 应用：
  - 添加/删除时的过渡动画
  - 使用 CSS transitions
 5. 列出目录确认
+6.如果有重名文件，使用 rename_file 工具重命名
+7.生成之后把之前的重名文件删除，使用 delete_file 工具删除
 
 注意：使用 pnpm，功能要完整，样式要美观，要有动画效果
 

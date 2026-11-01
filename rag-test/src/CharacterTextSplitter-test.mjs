@@ -45,8 +45,8 @@ const enc = getEncoding("cl100k_base");
 // 遍历每个切分后的块，打印内容、字符数和 token 数
 splitDocuments.forEach(document => {
     console.log(document);
-    console.log('charater length:',document.pageContent.length);
-    console.log('token length:',enc.encode(document.pageContent).length);
+    console.log('character length:', document.pageContent.length);
+    console.log('token length:', enc.encode(document.pageContent).length);
 });
 
 

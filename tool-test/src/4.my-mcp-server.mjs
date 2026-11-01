@@ -91,3 +91,4 @@ const transport = new StdioServerTransport();
 // connect()：让服务器挂载到该传输层上，开始监听客户端的工具/资源调用请求
 await server.connect(transport);
 
+// model context protocol 模型上下文协议 MCP 是一种标准化的模型与工具交互协议，允许模型（LLM）调用外部工具和资源。

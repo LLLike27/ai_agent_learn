@@ -31,19 +31,20 @@ const model = new ChatOpenAI({
 // 第一个参数：工具的执行函数，LLM 决定调用时执行此函数
 // 第二个参数：工具的元数据（名称、描述、参数 schema）
 const readFileTool = tool(
-    async ({ filePath }) => {
-        // fs.readFile() 异步读取文件内容，'utf-8' 指定编码
+    async ({ filePath, fileType }) => {
         const content = await fs.readFile(filePath, 'utf-8');
-        console.log(` [工具调用] read_file("${filePath}") - 成功读取${content.length}字节`);
-        // 返回结果给 LLM，LLM 基于此结果生成最终回答
-        return `文件内容:\n${content}`;
+
+        console.log(`文件路径：${filePath}`);
+        console.log(`文件类型：${fileType}`);
+
+        return `文件类型：${fileType}\n文件内容：\n${content}`;
     },
     {
-        name: 'read_file', // 工具名称，LLM 通过此名称调用
-        description: '用此工具来读取文件内容。当用户要求读取文件、查看代码、分析文件内容时，调用此工具。输入文件路径（可以是相对路径或绝对路径）。',
-        // Zod schema 定义输入参数的结构
+        name: 'read_file',
+        description: '读取文件并识别文件格式',
         schema: z.object({
             filePath: z.string().describe('要读取的文件路径'),
+            fileType: z.string().describe('文件格式，例如 js、ts、json、md、html'),
         }),
     }
 );

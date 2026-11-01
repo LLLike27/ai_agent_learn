@@ -65,6 +65,47 @@ const writeFileTool = tool(
   }
 );
 
+const deleteFileTool = tool(
+  async ({ filePath }) => {
+    try {
+      await fs.unlink(filePath);
+      console.log(`  [工具调用] delete_file("${filePath}") - 成功删除文件`);
+      return `文件删除成功: ${filePath}`;
+    } catch (error) {
+      console.log(`  [工具调用] delete_file("${filePath}") - 错误: ${error.message}`);
+      return `删除文件失败: ${error.message}`;
+    }
+  },
+  {
+    name: 'delete_file',
+    description: '删除指定路径的文件',
+    schema: z.object({
+      filePath: z.string().describe('文件路径'),
+    }),
+  }
+);
+
+const renameFileTool = tool(
+  async ({ oldFilePath, newFilePath }) => {
+    try {
+      await fs.rename(oldFilePath, newFilePath);
+      console.log(`  [工具调用] rename_file("${oldFilePath}", "${newFilePath}") - 成功重命名文件`);
+      return `文件重命名成功: ${oldFilePath} -> ${newFilePath}`;
+    }
+    catch (error) {
+      console.log(`  [工具调用] rename_file("${oldFilePath}", "${newFilePath}") - 错误: ${error.message}`);
+      return `重命名文件失败: ${error.message}`;
+    }
+  },
+  {
+    name: 'rename_file',
+    description: '重命名指定路径的文件',
+    schema: z.object({
+      oldFilePath: z.string().describe('原文件路径'),
+      newFilePath: z.string().describe('新文件路径'),
+    }),
+  }
+)
 // 3. 执行命令工具（带实时输出）
 // echo 在 windows 可能不支持，可以设置 shell: 'powershell.exe'
 const executeCommandTool = tool(
@@ -141,5 +182,5 @@ const listDirectoryTool = tool(
   }
 );
 
-// 导出 4 个工具，供外部模块（Agent 脚本）使用
-export { readFileTool, writeFileTool, executeCommandTool, listDirectoryTool };
+// 导出 6 个工具，供外部模块（Agent 脚本）使用
+export { readFileTool, writeFileTool, executeCommandTool, listDirectoryTool, deleteFileTool, renameFileTool };

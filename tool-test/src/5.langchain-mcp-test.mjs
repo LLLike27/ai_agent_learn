@@ -59,17 +59,18 @@ const modelWithTools = model.bindTools(tools);
 
 // listResources() 获取 MCP Server 注册的所有资源（Resource）
 const res = await mcpClient.listResources();
-
+console.log(res);
 // 读取所有资源的内容，拼接成字符串
 let resourceContent = '';
 for (const [serverName, resources] of Object.entries(res)) {
     for (const resource of resources) {
         // readResource() 按资源 URI 读取具体内容
         const content = await mcpClient.readResource(serverName, resource.uri);
+        logging: console.log(chalk.green(`MCP Server ${serverName} 资源 ${resource.uri} 内容:\n`), content[0].text);
         resourceContent += content[0].text;
     }
 }
-
+logging: console.log(chalk.green('MCP Server 资源内容:\n'), resourceContent);
 // Agent 执行函数：与 3.mini-cursor.mjs 中的模式相同
 async function runAgentWithTools(query, maxIterations = 30) {
     const messages = [

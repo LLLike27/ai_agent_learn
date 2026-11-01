@@ -4,7 +4,8 @@
  * 展示了一个完整的 RAG 链路，使用"光光和东东"的友情故事作为示例数据
  */
 
-// 加载 .env 环境变量（含 API Key、模型名称等配置）
+// RAG（Retrieval-Augmented Generation）是一种结合检索和生成的技术，通常用于增强语言模型的回答能力。以下是一个完整的 RAG 流程演示，展示了如何创建文档集合、进行向量化存储、执行语义检索，并使用 LLM 生成回答。
+// 检索增强生成 Retrieval Augmented Generation
 import "dotenv/config";
 // LangChain 的 OpenAI 集成：ChatOpenAI（对话模型）和 OpenAIEmbeddings（文本向量化模型）
 import { ChatOpenAI, OpenAIEmbeddings } from "@langchain/openai";
@@ -123,7 +124,10 @@ for (const question of questions) {
   const retrievedDocs = await retriever.invoke(question);
   // 步骤 2：使用相似度搜索同时获取文档和评分（L2 距离，值越小越相似）
   const scoredResults = await vectorStore.similaritySearchWithScore(question, 3);
-
+  console.log("[retrievedDocs]", "=".repeat(80));
+  console.log(retrievedDocs);
+  console.log("[scoredResults]", "=".repeat(80));
+  console.log(scoredResults);
   // 打印每个检索到的文档及其相似度评分（将距离转换为相似度分数）
   console.log("[RAG]", "\n【检索到的文档及相似度评分】");
   retrievedDocs.forEach((doc, i) => {

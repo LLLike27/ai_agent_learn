@@ -129,10 +129,10 @@ async function runAgentWithTools(query, maxIterations = 30) {
 // 以下为备选的演示用例（被注释，可切换测试）
 // await runAgentWithTools("北京南站附近的5个酒店，以及去的路线");
 // await runAgentWithTools("北京南站附近的5个酒店，以及去的路线，路线规划生成文档保存到 D:\Chapter 的一个 md 文件");
-// await runAgentWithTools("北京南站附近的酒店，最近的 3 个酒店，拿到酒店图片，打开浏览器，展示每个酒店的图片，每个 tab 一个 url 展示，并且在把那个页面标题改为酒店名");
+await runAgentWithTools("北京南站附近的酒店，最近的 3 个酒店，拿到酒店图片，打开浏览器，展示每个酒店的图片，每个 tab 一个 url 展示，并且在把那个页面标题改为酒店名");
 
 // 当前用例：查询用户 001 的信息，并把结果保存到指定 md 文件
-await runAgentWithTools("查询用户001的信息，然后把结果保存到 D:\\Chapter\\user_001.md 文件中");
+// await runAgentWithTools("查询用户001的信息，然后把结果保存到 D:\\Chapter\\user_001.md 文件中");
 
 // 注释掉 close：有些连接（如 HTTP）可能不需要显式关闭，保持进程存活便于调试
-// await mcpClient.close();
+await mcpClient.close();

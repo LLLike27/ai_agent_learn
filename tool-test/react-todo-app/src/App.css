@@ -1,547 +1,621 @@
-/* ============================================
-   TodoList 应用全部样式
-   包含：渐变背景、卡片容器、统计栏、进度条、输入框、筛选按钮、列表项、复选框、动画效果
-   以及移动端响应式适配
-   ============================================ */
+/* ============================================================
+   TaskFlow TodoList 现代化精致样式
+   - 渐变背景（蓝到紫动态流光）
+   - 卡片阴影、圆角与毛玻璃
+   - 平滑动画过渡与交互反馈
+   ============================================================ */
 
-/* ==================== 全局重置 & 背景 ==================== */
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-body {
-  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-#root {
+/* 根容器：经典蓝紫渐变，流动动画背景 */
+.todo-app-wrapper {
   min-height: 100vh;
   width: 100%;
-  margin: 0;
-  border: none;
-  text-align: left;
-}
-
-/* ==================== App 容器 - 渐变背景 ==================== */
-.app {
-  min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 40px 20px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #a855f7 100%);
+  background: linear-gradient(135deg, #3b82f6 0%, #6366f1 35%, #8b5cf6 70%, #a855f7 100%);
   background-size: 200% 200%;
-  animation: gradientShift 12s ease infinite; /* 背景动画：渐变色缓慢移动 */
+  animation: bgGradientFlow 12s ease infinite;
 }
 
-@keyframes gradientShift {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
+@keyframes bgGradientFlow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
 }
 
-/* ==================== 卡片 ==================== */
-.todo-card {
+/* 主卡片：现代化圆角卡片，深层立体阴影与磨砂微光 */
+.todo-container {
   width: 100%;
-  max-width: 620px;
-  background: rgba(255, 255, 255, 0.95);         /* 半透明白色背景 */
-  backdrop-filter: blur(20px);                    /* 毛玻璃效果 */
+  max-width: 640px;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
   border-radius: 24px;
   box-shadow:
-    0 20px 60px rgba(0, 0, 0, 0.3),              /* 大阴影提升立体感 */
-    0 0 0 1px rgba(255, 255, 255, 0.2);           /* 内发光边框 */
+    0 24px 64px -12px rgba(30, 27, 75, 0.35),
+    0 8px 24px -4px rgba(79, 70, 229, 0.15),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
-/* ==================== 头部 ==================== */
+/* 顶部标题区 */
 .todo-header {
-  padding: 36px 36px 24px;
+  padding: 36px 36px 20px;
   text-align: center;
-  background: linear-gradient(135deg, rgba(102, 126, 234, 0.08), rgba(168, 85, 247, 0.08));
-  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  background: linear-gradient(180deg, rgba(79, 70, 229, 0.05) 0%, rgba(255, 255, 255, 0) 100%);
 }
 
-.todo-title {
+.title-icon {
   font-size: 32px;
-  font-weight: 700;
-  color: #1a1a2e;
+  margin-bottom: 8px;
+  display: inline-block;
+  animation: bounceSlow 3s ease-in-out infinite;
+}
+
+@keyframes bounceSlow {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.todo-main-title {
+  font-size: 30px;
+  font-weight: 800;
   letter-spacing: -0.5px;
+  background: linear-gradient(135deg, #1e1b4b 0%, #4338ca 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
   margin-bottom: 6px;
 }
 
 .todo-subtitle {
   font-size: 14px;
-  color: #888;
-  font-weight: 400;
+  color: #64748b;
+  font-weight: 500;
 }
 
-/* ==================== 统计栏 ==================== */
-.stats-bar {
+/* 数据统计栏 */
+.stats-container {
   display: flex;
   align-items: center;
   justify-content: space-around;
-  padding: 20px 36px;
-  background: linear-gradient(135deg, rgba(102, 126, 234, 0.04), rgba(168, 85, 247, 0.04));
+  padding: 16px 32px 18px;
+  background: rgba(248, 250, 252, 0.8);
+  border-top: 1px solid rgba(226, 232, 240, 0.8);
+  border-bottom: 1px solid rgba(226, 232, 240, 0.8);
 }
 
-.stat-item {
+.stat-card {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
+  transition: transform 0.2s ease;
 }
 
-.stat-value {
-  font-size: 28px;
-  font-weight: 700;
-  color: #1a1a2e;
-  line-height: 1;
+.stat-card:hover {
+  transform: translateY(-2px);
 }
 
-.stat-active { color: #667eea; }  /* 进行中 - 蓝色 */
-.stat-done { color: #22c55e; }    /* 已完成 - 绿色 */
-.stat-progress { color: #a855f7; } /* 完成率 - 紫色 */
+.stat-num {
+  font-size: 26px;
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  transition: color 0.3s ease;
+}
+
+.stat-blue {
+  color: #3b82f6;
+}
+
+.stat-green {
+  color: #10b981;
+}
+
+.stat-purple {
+  color: #8b5cf6;
+}
 
 .stat-label {
   font-size: 12px;
-  color: #999;
-  font-weight: 500;
-  text-transform: uppercase;
+  font-weight: 600;
+  color: #94a3b8;
   letter-spacing: 0.5px;
 }
 
 .stat-divider {
   width: 1px;
-  height: 36px;
-  background: rgba(0, 0, 0, 0.08);
+  height: 32px;
+  background: #e2e8f0;
 }
 
-/* ==================== 进度条 ==================== */
-.progress-bar-container {
+/* 进度条指示器 */
+.progress-track {
   height: 6px;
-  background: rgba(0, 0, 0, 0.06);
+  background: #f1f5f9;
+  width: 100%;
   overflow: hidden;
 }
 
-.progress-bar-fill {
+.progress-fill {
   height: 100%;
-  background: linear-gradient(90deg, #667eea, #a855f7);
+  background: linear-gradient(90deg, #3b82f6, #6366f1, #8b5cf6);
   border-radius: 0 4px 4px 0;
-  transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1); /* 平滑过渡动画 */
-  box-shadow: 0 0 10px rgba(168, 85, 247, 0.5);       /* 发光效果 */
+  box-shadow: 0 0 12px rgba(99, 102, 241, 0.4);
+  transition: width 0.45s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* ==================== 输入区域 ==================== */
-.input-section {
+/* 输入区域 */
+.todo-input-bar {
   display: flex;
-  gap: 10px;
-  padding: 20px 36px 12px;
+  gap: 12px;
+  padding: 24px 32px 14px;
 }
 
-.todo-input {
+.task-input {
   flex: 1;
-  height: 48px;
-  padding: 0 18px;
+  height: 50px;
+  padding: 0 20px;
   font-size: 15px;
-  border: 2px solid rgba(0, 0, 0, 0.08);
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.8);
-  color: #1a1a2e;
+  color: #1e293b;
+  background: #f8fafc;
+  border: 2px solid #e2e8f0;
+  border-radius: 14px;
   outline: none;
-  transition: all 0.3s ease;
+  transition: all 0.25s ease;
 }
 
-.todo-input::placeholder {
-  color: #bbb;
+.task-input::placeholder {
+  color: #94a3b8;
 }
 
-.todo-input:focus {
-  border-color: #667eea;                                    /* 聚焦时蓝紫色边框 */
-  box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.12);         /* 聚焦光晕 */
-  background: #fff;
+.task-input:focus {
+  background: #ffffff;
+  border-color: #6366f1;
+  box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
 }
 
-.btn-add {
-  height: 48px;
+.btn-add-task {
+  height: 50px;
   padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   font-size: 15px;
   font-weight: 600;
-  color: #fff;
+  color: #ffffff;
+  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
   border: none;
-  border-radius: 12px;
-  background: linear-gradient(135deg, #667eea, #764ba2);
+  border-radius: 14px;
   cursor: pointer;
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 14px rgba(102, 126, 234, 0.35);
+  box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.btn-add:hover:not(:disabled) {
-  transform: translateY(-2px);   /* 悬停时轻微上浮 */
-  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.45);
+.btn-add-task:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(79, 70, 229, 0.45);
 }
 
-.btn-add:active:not(:disabled) {
-  transform: translateY(0);      /* 点击时复位 */
+.btn-add-task:active:not(:disabled) {
+  transform: translateY(0);
 }
 
-.btn-add:disabled {
-  opacity: 0.5;
+.btn-add-task:disabled {
+  opacity: 0.55;
   cursor: not-allowed;
   box-shadow: none;
 }
 
-/* ==================== 工具栏 ==================== */
-.toolbar {
+.btn-icon {
+  font-size: 16px;
+  line-height: 1;
+}
+
+/* 工具栏分类与批量操作 */
+.toolbar-container {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 8px 36px 16px;
+  padding: 8px 32px 16px;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 10px;
 }
 
-.filter-group {
+.tabs-segmented {
   display: flex;
-  gap: 4px;
-  background: rgba(0, 0, 0, 0.04);
-  border-radius: 10px;
+  background: #f1f5f9;
   padding: 4px;
+  border-radius: 12px;
+  gap: 4px;
 }
 
-.filter-btn {
+.tab-btn {
   padding: 7px 16px;
   font-size: 13px;
   font-weight: 600;
   border: none;
   border-radius: 8px;
   background: transparent;
-  color: #888;
+  color: #64748b;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: all 0.25s ease;
 }
 
-.filter-btn:hover {
-  color: #555;
+.tab-btn:hover {
+  color: #1e293b;
 }
 
-.filter-btn.active {
-  background: #fff;              /* 选中项白色背景 */
-  color: #667eea;                /* 选中文字蓝色 */
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+.tab-btn.active {
+  background: #ffffff;
+  color: #4f46e5;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
 }
 
-.toolbar-actions {
+.actions-cluster {
   display: flex;
   gap: 8px;
 }
 
-.btn-text {
-  padding: 7px 12px;
+.text-action-btn {
+  padding: 6px 12px;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
+  color: #64748b;
+  background: transparent;
   border: none;
   border-radius: 8px;
-  background: transparent;
-  color: #888;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: all 0.2s ease;
 }
 
-.btn-text:hover:not(:disabled) {
-  background: rgba(102, 126, 234, 0.1);
-  color: #667eea;
+.text-action-btn:hover {
+  background: rgba(79, 70, 229, 0.08);
+  color: #4f46e5;
 }
 
-.btn-text:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
+.danger-text:hover {
+  background: rgba(239, 68, 68, 0.08);
+  color: #ef4444;
 }
 
-.btn-danger:hover:not(:disabled) {
-  background: rgba(239, 68, 68, 0.1) !important;
-  color: #ef4444 !important;
-}
-
-/* ==================== Todo 列表 ==================== */
-.todo-list {
+/* 列表容器 */
+.todo-items-list {
   list-style: none;
-  padding: 0 36px;
-  max-height: 420px;             /* 列表最大高度，超出滚动 */
+  padding: 4px 32px 12px;
+  max-height: 420px;
   overflow-y: auto;
   scrollbar-width: thin;
-  scrollbar-color: rgba(0, 0, 0, 0.15) transparent;
+  scrollbar-color: #cbd5e1 transparent;
 }
 
-/* 自定义滚动条样式（Webkit 浏览器） */
-.todo-list::-webkit-scrollbar {
+.todo-items-list::-webkit-scrollbar {
   width: 6px;
 }
 
-.todo-list::-webkit-scrollbar-thumb {
-  background: rgba(0, 0, 0, 0.15);
-  border-radius: 3px;
+.todo-items-list::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
 }
 
-/* ==================== 空状态 ==================== */
-.empty-state {
+/* 空状态设计 */
+.empty-placeholder {
   padding: 48px 20px;
   text-align: center;
-  color: #bbb;
+  color: #94a3b8;
 }
 
-.empty-icon {
-  font-size: 48px;
+.empty-illu {
+  font-size: 46px;
   margin-bottom: 12px;
-  opacity: 0.6;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.05));
+  animation: floatSlow 3s ease-in-out infinite;
 }
 
-.empty-state p {
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+.empty-text {
   font-size: 14px;
+  font-weight: 500;
 }
 
-/* ==================== Todo 项 ==================== */
-.todo-item {
-  border-radius: 12px;
-  margin-bottom: 8px;
-  background: rgba(255, 255, 255, 0.6);
-  border: 1px solid rgba(0, 0, 0, 0.04);
-  transition: all 0.3s ease;
-  animation: slideIn 0.35s cubic-bezier(0.4, 0, 0.2, 1); /* 新项出现动画 */
+/* 待办单项卡片 - 动效与过渡 */
+.todo-row-item {
+  border-radius: 14px;
+  margin-bottom: 10px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  animation: itemSlideIn 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+  overflow: hidden;
 }
 
-@keyframes slideIn {
+@keyframes itemSlideIn {
   from {
     opacity: 0;
-    transform: translateX(-20px); /* 从左侧滑入 */
+    transform: translateY(16px) scale(0.97);
   }
   to {
     opacity: 1;
-    transform: translateX(0);
+    transform: translateY(0) scale(1);
   }
 }
 
-.todo-item:hover {
-  background: #fff;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-  transform: translateY(-1px);    /* 悬停上浮 */
+/* 悬停高亮与轻微浮起 */
+.todo-row-item:hover {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
 }
 
-.todo-item.completed {
-  opacity: 0.6;                   /* 已完成的项半透明 */
+/* 完成状态 */
+.todo-row-item.is-completed {
+  background: #f1f5f9;
+  border-color: #e2e8f0;
+  opacity: 0.72;
 }
 
-.todo-item.completed .todo-text {
-  text-decoration: line-through;  /* 已完成文字加删除线 */
-  color: #999;
+.todo-row-item.is-completed:hover {
+  opacity: 0.9;
 }
 
-.todo-item.editing {
-  background: #fff;
-  box-shadow: 0 4px 16px rgba(102, 126, 234, 0.15);
-  border-color: rgba(102, 126, 234, 0.3);
+.todo-row-item.is-completed .todo-title-text {
+  text-decoration: line-through;
+  color: #94a3b8;
 }
 
-.todo-item-inner {
+/* 删除时的淡出折叠动画 */
+.todo-row-item.is-deleting {
+  opacity: 0;
+  transform: translateX(36px) scale(0.9);
+  max-height: 0;
+  margin-bottom: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  border-color: transparent;
+  pointer-events: none;
+}
+
+/* 编辑状态高亮 */
+.todo-row-item.is-editing {
+  background: #ffffff;
+  border-color: #818cf8;
+  box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.12);
+}
+
+.todo-row-content {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 12px 14px;
+  padding: 12px 16px;
 }
 
-/* ==================== 复选框 ==================== */
-.checkbox {
+/* 复选框勾选器 */
+.check-circle {
   width: 24px;
   height: 24px;
   min-width: 24px;
-  border: 2px solid #d0d0d0;
-  border-radius: 50%;            /* 圆形复选框 */
-  background: #fff;
+  border-radius: 50%;
+  border: 2px solid #cbd5e1;
+  background: #ffffff;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.3s ease;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   padding: 0;
 }
 
-.checkbox:hover {
-  border-color: #667eea;
-  transform: scale(1.1);         /* 悬停放大 */
+.check-circle:hover {
+  border-color: #6366f1;
+  transform: scale(1.12);
 }
 
-.checkbox.checked {
-  background: linear-gradient(135deg, #667eea, #764ba2); /* 选中时渐变填充 */
+.check-circle.is-checked {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
   border-color: transparent;
+  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.35);
 }
 
-.check-icon {
+.check-svg-icon {
   width: 14px;
   height: 14px;
-  color: #fff;
-  animation: popIn 0.3s ease;    /* 勾选图标弹出动画 */
+  stroke: #ffffff;
+  stroke-width: 3;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  animation: checkPop 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-@keyframes popIn {
-  from {
+@keyframes checkPop {
+  0% {
     transform: scale(0);
   }
-  to {
+  100% {
     transform: scale(1);
   }
 }
 
-/* ==================== Todo 文本 ==================== */
-.todo-text {
+/* 任务标题文本 */
+.todo-text-wrap {
   flex: 1;
-  font-size: 15px;
-  color: #1a1a2e;
-  line-height: 1.5;
   cursor: pointer;
-  word-break: break-word;       /* 长单词自动换行 */
-  transition: color 0.3s ease;
+  padding: 4px 0;
 }
 
-/* ==================== 编辑输入框 ==================== */
-.edit-input {
+.todo-title-text {
+  font-size: 15px;
+  font-weight: 500;
+  color: #1e293b;
+  line-height: 1.5;
+  word-break: break-word;
+  transition: color 0.2s ease;
+}
+
+/* 行内编辑输入框 */
+.inline-edit-input {
   flex: 1;
   height: 36px;
   padding: 0 12px;
   font-size: 15px;
-  border: 2px solid #667eea;
+  color: #1e293b;
+  border: 2px solid #6366f1;
   border-radius: 8px;
-  background: #fff;
-  color: #1a1a2e;
+  background: #ffffff;
   outline: none;
-  box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.12);
 }
 
-/* ==================== 操作按钮 ==================== */
-.todo-actions,
-.edit-actions {
+/* 操作图标按钮 */
+.item-actions {
   display: flex;
+  align-items: center;
   gap: 4px;
-  flex-shrink: 0;               /* 防止按钮被压缩 */
+  opacity: 0.85;
+  transition: opacity 0.2s ease;
 }
 
-.btn-icon {
-  width: 34px;
-  height: 34px;
-  border: none;
+.todo-row-item:hover .item-actions {
+  opacity: 1;
+}
+
+.icon-button {
+  width: 32px;
+  height: 32px;
   border-radius: 8px;
+  border: none;
   background: transparent;
-  cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.3s ease;
-  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  color: #64748b;
 }
 
-.icon-svg {
-  width: 18px;
-  height: 18px;
+.svg-icon {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
 }
 
-.btn-edit {
-  color: #888;
+.btn-edit-item:hover {
+  background: rgba(99, 102, 241, 0.12);
+  color: #4f46e5;
+  transform: scale(1.08);
 }
 
-.btn-edit:hover {
-  background: rgba(102, 126, 234, 0.12);
-  color: #667eea;
-}
-
-.btn-delete {
-  color: #888;
-}
-
-.btn-delete:hover {
+.btn-delete-item:hover {
   background: rgba(239, 68, 68, 0.12);
   color: #ef4444;
+  transform: scale(1.08);
 }
 
-.btn-save {
-  color: #22c55e;
-  font-size: 18px;
-}
-
-.btn-save:hover {
-  background: rgba(34, 197, 94, 0.12);
-}
-
-.btn-cancel {
-  color: #ef4444;
+.btn-confirm {
+  color: #10b981;
   font-size: 16px;
+  font-weight: 700;
 }
 
-.btn-cancel:hover {
-  background: rgba(239, 68, 68, 0.12);
+.btn-confirm:hover {
+  background: rgba(16, 185, 129, 0.15);
 }
 
-/* ==================== 底部 ==================== */
-.todo-footer {
-  padding: 16px 36px 24px;
-  border-top: 1px solid rgba(0, 0, 0, 0.06);
+.btn-discard {
+  color: #ef4444;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.btn-discard:hover {
+  background: rgba(239, 68, 68, 0.15);
+}
+
+/* 底部操作与提示条 */
+.todo-bottom-bar {
+  padding: 14px 32px 20px;
+  border-top: 1px solid #f1f5f9;
   text-align: center;
 }
 
-.footer-hint {
-  font-size: 13px;
-  color: #aaa;
+.hint-label {
+  font-size: 12px;
+  color: #94a3b8;
+  font-weight: 500;
 }
 
-/* ==================== 响应式 ==================== */
-/* 屏幕宽度小于 600px 时调整布局，适配手机 */
-@media (max-width: 600px) {
+/* 响应式适配 */
+@media (max-width: 640px) {
   .todo-header {
-    padding: 28px 24px 20px;
+    padding: 24px 20px 16px;
   }
 
-  .todo-title {
-    font-size: 26px;
+  .todo-main-title {
+    font-size: 24px;
   }
 
-  .stats-bar {
-    padding: 16px 24px;
+  .stats-container {
+    padding: 12px 16px;
   }
 
-  .stat-value {
-    font-size: 22px;
+  .stat-num {
+    font-size: 20px;
   }
 
-  .input-section {
-    padding: 16px 24px 8px;
-    flex-direction: column;  /* 输入框和按钮改为上下排列 */
+  .todo-input-bar {
+    padding: 16px 20px 10px;
+    flex-direction: column;
   }
 
-  .btn-add {
+  .btn-add-task {
     width: 100%;
   }
 
-  .toolbar {
-    padding: 8px 24px 12px;
+  .toolbar-container {
+    padding: 8px 20px 12px;
     flex-direction: column;
     align-items: stretch;
   }
 
-  .filter-group {
-    justify-content: center;
+  .tabs-segmented {
+    width: 100%;
+    justify-content: space-between;
   }
 
-  .toolbar-actions {
-    justify-content: center;
+  .actions-cluster {
+    justify-content: flex-end;
   }
 
-  .todo-list {
-    padding: 0 24px;
+  .todo-items-list {
+    padding: 4px 20px 12px;
   }
 
-  .todo-footer {
-    padding: 14px 24px 20px;
+  .todo-bottom-bar {
+    padding: 12px 20px 16px;
   }
 }
