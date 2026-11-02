@@ -154,14 +154,16 @@ async function insertChunksBatch(chunks, bookId, chapterNum) {
             })
         );
 
-        // 批量插入到 Milvus
-        const insertResult = await client.insert({
+        // 批量写入 Milvus（用 upsert：主键已存在则覆盖，不存在则新增）
+        // 因为 id 是确定性的（bookId_chapterNum_chunkIndex），
+        // 中途崩溃后重跑会覆盖同 ID 记录，不会产生重复数据，天然幂等
+        const upsertResult = await client.upsert({
             collection_name: COLLECTION_NAME,
             data: insertData
         });
 
-        // insert_cnt 表示成功插入的记录数
-        return Number(insertResult.insert_cnt) || 0;
+        // upsert_cnt 表示实际写入的记录数
+        return Number(upsertResult.upsert_cnt) || 0;
     } catch (error) {
         console.error(`插入章节 ${chapterNum} 的数据时出错:`, error.message);
         console.error('错误详情:', error);
