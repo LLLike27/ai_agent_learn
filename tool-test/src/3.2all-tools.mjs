@@ -1,6 +1,6 @@
 // ============================================
 // 常用工具集合
-// 封装 4 个 LLM 可调用的工具：读文件、写文件、执行命令、列出目录
+// 封装 6 个 LLM 可调用的工具：读文件、写文件、执行命令、列出目录、删除文件、重命名文件
 // 导出给其他模块（如 3.mini-cursor.mjs）的 Agent 使用
 // ============================================
 
@@ -65,6 +65,7 @@ const writeFileTool = tool(
   }
 );
 
+// 3. 删除文件工具
 const deleteFileTool = tool(
   async ({ filePath }) => {
     try {
@@ -85,6 +86,7 @@ const deleteFileTool = tool(
   }
 );
 
+// 4. 重命名文件工具
 const renameFileTool = tool(
   async ({ oldFilePath, newFilePath }) => {
     try {
@@ -106,7 +108,7 @@ const renameFileTool = tool(
     }),
   }
 )
-// 3. 执行命令工具（带实时输出）
+// 5. 执行命令工具（带实时输出）
 // echo 在 windows 可能不支持，可以设置 shell: 'powershell.exe'
 const executeCommandTool = tool(
   async ({ command, workingDirectory }) => {
@@ -159,7 +161,7 @@ const executeCommandTool = tool(
   }
 );
 
-// 4. 列出目录内容工具
+// 6. 列出目录内容工具
 const listDirectoryTool = tool(
   async ({ directoryPath }) => {
     try {
