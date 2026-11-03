@@ -46,8 +46,8 @@ const prompt1 = await naiveTemplate.format({
         '- 小周：配合产品输出 A/B 实验报表，支持 3 条对外汇报用数据',
 });
 
-console.log('格式化后的提示词1:');
-console.log(prompt1);
+// console.log('格式化后的提示词1:');
+// console.log(prompt1);
 
 const prompt2 = await naiveTemplate.format({
     company_name: '极光云科技',
@@ -61,10 +61,22 @@ const prompt2 = await naiveTemplate.format({
         '- 小陈：梳理告警策略，合并冗余告警 12 条，新增 SLO 监控 3 项，提交 16 次\n' +
         '- 实习生小刘：补齐历史接口的缺失单测，用例覆盖 12 个核心方法，整体覆盖率从 52% 提升到 61%',
 });
-console.log('格式化后的提示词2:');
-console.log(prompt2);
-
-const stream = await model.stream(prompt2);
+// console.log('格式化后的提示词2:');
+// console.log(prompt2);
+const naiveTemplate2 = PromptTemplate.fromTemplate(`
+你是一名严谨但不失人情味的工程团队负责人，随意根据工位写一份年报。
+公司名称：{company_name}
+部门名称：{team_name}
+直接汇报对象：{manager_name}
+本周时间范围：{week_range}
+`);
+const prompt3 = await naiveTemplate2.format({
+    company_name: '极光云科技',
+    team_name: '订单结算后端组',
+    manager_name: '陈总',
+    week_range: '2025-04-07 ~ 2026-04-07',
+})
+const stream = await model.stream(prompt3);
 console.log('\nAI 回答:');
 for await (const chunk of stream) {
     process.stdout.write(chunk.content);

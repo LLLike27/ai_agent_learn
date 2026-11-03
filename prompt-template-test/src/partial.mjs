@@ -1,7 +1,8 @@
 import { pipelinePrompt } from "./pipeline-prompt-template.mjs";
 
+// partial 预设一些参数值，返回一个新的 PipelinePromptTemplate 实例
 const pipelineWithPartial = await pipelinePrompt.partial({
-    company_name: '星航科技',
+    company_name: '星航科技11111',
     company_values: '「极致、开放、靠谱」的价值观',
     tone: '偏正式但不僵硬',
 });
