@@ -1,33 +1,40 @@
-/**
- * 文件：test/all-tools.mjs
- * 演示：定义四个实用工具（读取文件、写入文件、执行命令、列出目录），供 Agent 使用。
- * 思路：使用 LangChain 的 tool() 包装函数，把异步操作声明为"工具"，
- *       每个工具包含 name、description、schema（zod 定义入参）和实际执行逻辑。
- * 注意：此文件不直接执行，而是被其他 Agent 文件 import 引用。
- */
-import { tool } from '@langchain/core/tools'; // LangChain 的工具定义函数：把函数包装成"模型可调用"的工具
-import fs from 'node:fs/promises'; // Node.js 文件系统（Promise 版）
-import path from 'node:path'; // 路径处理工具
-import { spawn } from 'node:child_process'; // 子进程：用来执行系统命令
-import { z } from 'zod'; // 数据校验库，用于声明工具入参结构
+// ============================================
+// 常用工具集合
+// 封装 6 个 LLM 可调用的工具：读文件、写文件、执行命令、列出目录、删除文件、重命名文件
+// 导出给其他模块（如 mini-cursor.mjs）的 Agent 使用
+// ============================================
+
+// tool()：LangChain 工具定义函数，把普通函数包装成 LLM 可调用的工具
+import { tool } from '@langchain/core/tools';
+// Node.js 异步文件系统 API（fs/promises）
+import fs from 'node:fs/promises';
+// Node.js 路径处理工具（拼目录、取文件名等）
+import path from 'node:path';
+// spawn：Node.js 子进程 API，用于执行系统命令
+import { spawn } from 'node:child_process';
+// Zod：定义工具输入参数的 schema（类型与描述）
+import { z } from 'zod';
 
 // 1. 读取文件工具
 const readFileTool = tool(
   async ({ filePath }) => {
     try {
-      const content = await fs.readFile(filePath, 'utf-8'); // 以 UTF-8 读取文件
+      // fs.readFile() 读取文件内容，'utf-8' 指定文本编码
+      const content = await fs.readFile(filePath, 'utf-8');
       console.log(`  [工具调用] read_file("${filePath}") - 成功读取 ${content.length} 字节`);
+      // 返回文件内容字符串给 LLM
       return `文件内容:\n${content}`;
     } catch (error) {
+      // 出错时返回错误信息，让 LLM 能向用户说明
       console.log(`  [工具调用] read_file("${filePath}") - 错误: ${error.message}`);
       return `读取文件失败: ${error.message}`;
     }
   },
   {
-    name: 'read_file', // 工具名称（模型通过这个名字来调用）
-    description: '读取指定路径的文件内容', // 工具描述（模型据此判断何时调用）
-    schema: z.object({ // 入参结构：模型会填充这些字段
-      filePath: z.string().describe('文件路径'),
+    name: 'read_file', // 工具名称，LLM 通过它调用
+    description: '读取指定路径的文件内容',
+    schema: z.object({
+      filePath: z.string().describe('文件路径'), // 必填参数：文件路径
     }),
   }
 );
@@ -36,9 +43,11 @@ const readFileTool = tool(
 const writeFileTool = tool(
   async ({ filePath, content }) => {
     try {
-      const dir = path.dirname(filePath); // 获取父目录路径
-      await fs.mkdir(dir, { recursive: true }); // 自动创建缺失的目录
-      await fs.writeFile(filePath, content, 'utf-8'); // 写入文件
+      // path.dirname() 取文件所在目录，fs.mkdir 自动创建不存在的目录
+      const dir = path.dirname(filePath);
+      await fs.mkdir(dir, { recursive: true });
+      // fs.writeFile() 写入文件内容
+      await fs.writeFile(filePath, content, 'utf-8');
       console.log(`  [工具调用] write_file("${filePath}") - 成功写入 ${content.length} 字节`);
       return `文件写入成功: ${filePath}`;
     } catch (error) {
@@ -56,37 +65,86 @@ const writeFileTool = tool(
   }
 );
 
-// 3. 执行命令工具（带实时输出）
+// 3. 删除文件工具
+const deleteFileTool = tool(
+  async ({ filePath }) => {
+    try {
+      await fs.unlink(filePath);
+      console.log(`  [工具调用] delete_file("${filePath}") - 成功删除文件`);
+      return `文件删除成功: ${filePath}`;
+    } catch (error) {
+      console.log(`  [工具调用] delete_file("${filePath}") - 错误: ${error.message}`);
+      return `删除文件失败: ${error.message}`;
+    }
+  },
+  {
+    name: 'delete_file',
+    description: '删除指定路径的文件',
+    schema: z.object({
+      filePath: z.string().describe('文件路径'),
+    }),
+  }
+);
+
+// 4. 重命名文件工具
+const renameFileTool = tool(
+  async ({ oldFilePath, newFilePath }) => {
+    try {
+      await fs.rename(oldFilePath, newFilePath);
+      console.log(`  [工具调用] rename_file("${oldFilePath}", "${newFilePath}") - 成功重命名文件`);
+      return `文件重命名成功: ${oldFilePath} -> ${newFilePath}`;
+    }
+    catch (error) {
+      console.log(`  [工具调用] rename_file("${oldFilePath}", "${newFilePath}") - 错误: ${error.message}`);
+      return `重命名文件失败: ${error.message}`;
+    }
+  },
+  {
+    name: 'rename_file',
+    description: '重命名指定路径的文件',
+    schema: z.object({
+      oldFilePath: z.string().describe('原文件路径'),
+      newFilePath: z.string().describe('新文件路径'),
+    }),
+  }
+)
+// 5. 执行命令工具（带实时输出）
 // echo 在 windows 可能不支持，可以设置 shell: 'powershell.exe'
 const executeCommandTool = tool(
   async ({ command, workingDirectory }) => {
-    const cwd = workingDirectory || process.cwd(); // 使用指定工作目录或当前目录
+    // 未指定工作目录时默认使用当前进程目录
+    const cwd = workingDirectory || process.cwd();
     console.log(`  [工具调用] execute_command("${command}")${workingDirectory ? ` - 工作目录: ${workingDirectory}` : ''}`);
 
+    // 返回一个 Promise，命令结束时 resolve
     return new Promise((resolve, reject) => {
-      // 解析命令和参数
-      const [cmd, ...args] = command.split(' '); // 按空格拆成命令和参数
+      // 解析命令和参数：按空格拆分，第一段是程序名，其余是参数
+      const [cmd, ...args] = command.split(' ');
 
+      // spawn 启动子进程执行命令
       const child = spawn(cmd, args, {
-        cwd, // 指定工作目录
+        cwd, // 子进程工作目录
         stdio: 'inherit', // 实时输出到控制台
-        shell: true // 使用系统 shell（Windows 下需要）
+        shell: true, // 交给系统 shell 执行（支持管道、重定向等语法）
       });
 
       let errorMsg = '';
 
+      // 'error' 事件：命令启动失败（找不到程序等）
       child.on('error', (error) => {
         errorMsg = error.message;
       });
 
+      // 'close' 事件：命令执行结束，code 为退出码（0 = 成功）
       child.on('close', (code) => {
-        if (code === 0) { // 正常退出
+        if (code === 0) {
           console.log(`  [工具调用] execute_command("${command}") - 执行成功`);
+          // 提示 LLM 后续命令应使用 workingDirectory 而非 cd，避免在已切换的目录里再 cd
           const cwdInfo = workingDirectory
             ? `\n\n重要提示：命令在目录 "${workingDirectory}" 中执行成功。如果需要在这个项目目录中继续执行命令，请使用 workingDirectory: "${workingDirectory}" 参数，不要使用 cd 命令。`
             : '';
           resolve(`命令执行成功: ${command}${cwdInfo}`);
-        } else { // 非正常退出
+        } else {
           console.log(`  [工具调用] execute_command("${command}") - 执行失败，退出码: ${code}`);
           resolve(`命令执行失败，退出码: ${code}${errorMsg ? '\n错误: ' + errorMsg : ''}`);
         }
@@ -103,12 +161,14 @@ const executeCommandTool = tool(
   }
 );
 
-// 4. 列出目录内容工具
+// 6. 列出目录内容工具
 const listDirectoryTool = tool(
   async ({ directoryPath }) => {
     try {
-      const files = await fs.readdir(directoryPath); // 读取目录下的所有项目
+      // fs.readdir() 读取目录下的所有条目（文件/文件夹名）
+      const files = await fs.readdir(directoryPath);
       console.log(`  [工具调用] list_directory("${directoryPath}") - 找到 ${files.length} 个项目`);
+      // 把条目列表格式化为多行文本返回给 LLM
       return `目录内容:\n${files.map(f => `- ${f}`).join('\n')}`;
     } catch (error) {
       console.log(`  [工具调用] list_directory("${directoryPath}") - 错误: ${error.message}`);
@@ -124,6 +184,5 @@ const listDirectoryTool = tool(
   }
 );
 
-// 导出四个工具，供其他文件（如 mini-cursor.mjs）导入使用
-export { readFileTool, writeFileTool, executeCommandTool, listDirectoryTool };
-
+// 导出 6 个工具，供外部模块（Agent 脚本）使用
+export { readFileTool, writeFileTool, executeCommandTool, listDirectoryTool, deleteFileTool, renameFileTool };

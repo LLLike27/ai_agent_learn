@@ -10,7 +10,7 @@ import { ChatOpenAI } from '@langchain/openai'; // LangChain 大模型客户端
 import { HumanMessage, SystemMessage, ToolMessage } from '@langchain/core/messages'; // LangChain 消息类型：人/系统/工具结果
 import { InMemoryChatMessageHistory } from '@langchain/core/chat_history'; // 内存版消息历史：保存多轮对话上下文
 import { JsonOutputToolsParser } from '@langchain/core/output_parsers/openai_tools'; // 工具调用的 JSON 增量解析器（支持 partial JSON）
-import { executeCommandTool, listDirectoryTool, readFileTool, writeFileTool } from './all-tools.mjs'; // 引入自定义工具
+import { executeCommandTool, listDirectoryTool, readFileTool, writeFileTool, deleteFileTool, renameFileTool } from './all-tools.mjs'; // 引入自定义工具
 import chalk from 'chalk'; // 终端彩色文字库
 
 const model = new ChatOpenAI({
@@ -28,6 +28,8 @@ const tools = [
     writeFileTool,
     executeCommandTool,
     listDirectoryTool,
+    deleteFileTool,
+    renameFileTool,
 ];
 
 // 绑定工具到模型：模型在回复中可以请求调用这些工具（返回 tool_calls）
@@ -47,6 +49,8 @@ async function runAgentWithTools(query, maxIterations = 30) { // maxIterations�
 2. write_file: 写入文件
 3. execute_command: 执行命令（支持 workingDirectory 参数）
 4. list_directory: 列出目录
+5. delete_file: 删除文件
+6. rename_file: 重命名文件
 
 重要规则 - execute_command：
 - workingDirectory 参数会自动切换到指定目录
@@ -173,6 +177,8 @@ const case1 = `创建一个功能丰富的 React TodoList 应用：
  - 添加/删除时的过渡动画
  - 使用 CSS transitions
 5. 列出目录确认
+6.如果有重名文件，使用 rename_file 工具重命名
+7.生成之后把之前的重名文件删除，使用 delete_file 工具删除
 
 注意：使用 pnpm，功能要完整，样式要美观，要有动画效果
 
