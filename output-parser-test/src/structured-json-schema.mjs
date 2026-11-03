@@ -22,13 +22,13 @@ const scientistSchema = z.object({
 const nativeJsonSchema = scientistSchema.toJSONSchema(); // 把 zod 结构转成标准 JSON Schema 对象
 
 const model = new ChatOpenAI({
-    modelName: process.env.OPENAI_MODEL_NAME, // 模型名称，从 .env 读取
+    modelName: process.env.OPENAI_MODEL_NAME1, // 模型名称，从 .env 读取
     temperature: 0, // 温度设为 0，输出稳定
-    apiKey: process.env.OPENAI_API_KEY, // API 密钥，从 .env 读取
+    apiKey: process.env.OPENAI_API_KEY1, // API 密钥，从 .env 读取
     configuration: {
-        baseURL: process.env.OPENAI_BASE_URL, // 自定义接口地址
+        baseURL: process.env.OPENAI_BASE_URL1, // 自定义接口地址
     },
-    modelKwargs: { // 通过 modelKwargs 传入模型原生参数
+    modelKwargs: { // 通过 modelKwargs 传入模型原生参数 这个原生参数 有些模型是不支持的 有些模型支持
         response_format: { // response_format：请求模型按指定格式输出（OpenAI 兼容）
             type: "json_schema", // 指定输出为符合 JSON Schema 的 JSON
             json_schema: {

@@ -11,11 +11,11 @@ import mysql from 'mysql2/promise'; // MySQL 驱动（Promise 版）
 
 // 初始化模型
 const model = new ChatOpenAI({
-  modelName: process.env.OPENAI_MODEL_NAME, // 模型名称，从 .env 读取
-  apiKey: process.env.OPENAI_API_KEY, // API 密钥，从 .env 读取
+  modelName: process.env.OPENAI_MODEL_NAME1, // 模型名称，从 .env 读取
+  apiKey: process.env.OPENAI_API_KEY1, // API 密钥，从 .env 读取
   temperature: 0, // 温度 0，提取结果更稳定
   configuration: {
-    baseURL: process.env.OPENAI_BASE_URL, // 自定义接口地址
+    baseURL: process.env.OPENAI_BASE_URL1, // 自定义接口地址
   },
 });
 

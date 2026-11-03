@@ -11,11 +11,11 @@ import { JsonOutputToolsParser } from '@langchain/core/output_parsers/openai_too
 import { z } from 'zod'; // 数据校验库，用于声明工具入参结构
 
 const model = new ChatOpenAI({
-    modelName: process.env.OPENAI_MODEL_NAME, // 模型名称，从 .env 读取
-    apiKey: process.env.OPENAI_API_KEY, // API 密钥，从 .env 读取
+    modelName: process.env.OPENAI_MODEL_NAME1, // 模型名称，从 .env 读取
+    apiKey: process.env.OPENAI_API_KEY1, // API 密钥，从 .env 读取
     temperature: 0, // 温度 0，输出稳定
     configuration: {
-        baseURL: process.env.OPENAI_BASE_URL, // 自定义接口地址
+        baseURL: process.env.OPENAI_BASE_URL1, // 自定义接口地址
     },
 });
 
