@@ -464,6 +464,11 @@
       let ttsStreamFinal = false;
       let ttsObjectUrl = null;
 
+      // 对话记忆 ID：页面加载时生成一次，贯穿整个页面会话。
+      // 和后端 ttsSessionId 解耦——TTS 断线重连会换 id，但记忆不丢。
+      // 每次请求 SSE 时带上它，后端据此存/读滑动窗口历史。
+      let conversationId = crypto.randomUUID();
+
       /* ---------- 基础工具 ---------- */
 
       /**
@@ -671,7 +676,9 @@
           const url =
             "/ai/chat/stream?query=" +
             encodeURIComponent(query) +
-            (ttsSessionId ? "&ttsSessionId=" + encodeURIComponent(ttsSessionId) : "");
+            (ttsSessionId ? "&ttsSessionId=" + encodeURIComponent(ttsSessionId) : "") +
+            // 始终带上 conversationId：让后端记住这个会话的上下文
+            "&conversationId=" + encodeURIComponent(conversationId);
           const es = new EventSource(url);
           let aiResult = "";
           let finished = false;

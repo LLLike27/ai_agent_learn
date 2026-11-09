@@ -46,8 +46,11 @@ export class AiController {
         @Query('query') query: string,
         // 可选：带了才会触发 TTS 语音合成链路
         @Query('ttsSessionId') ttsSessionId?: string,
+        // 可选：带了才会启用对话记忆（按它存/读历史）
+        @Query('conversationId') conversationId?: string,
     ): Observable<{ data: string }> {
         const sessionId = ttsSessionId?.trim();
+        const conversation = conversationId?.trim();
         if (sessionId) {
             // 通知 TTS 侧："这场对话要开始了，先去握手腾讯云"
             // （此时 AiService 还没开始生成，TTS 侧来得及建连接）
@@ -58,7 +61,7 @@ export class AiController {
         // from(asyncGenerator)：把异步生成器转成 Observable 流。
         // 每当生成器 yield 一个 chunk，这里就向浏览器推一条
         // SSE 消息（data: chunk\n\n）
-        return from(this.aiService.streamChain(query, sessionId)).pipe(
+        return from(this.aiService.streamChain(query, sessionId, conversation)).pipe(
             map((chunk) => ({ data: chunk })),
         );
     }
