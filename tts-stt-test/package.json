@@ -1,0 +1,20 @@
+{
+  "name": "tts-stt-test",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "dotenv": "^18.0.9",
+    "ws": "^8.22.1"
+  },
+  "devDependencies": {
+    "tencentcloud-sdk-nodejs": "^4.1.342",
+    "tencentcloud-sdk-nodejs-tts": "^4.1.336"
+  }
+}
