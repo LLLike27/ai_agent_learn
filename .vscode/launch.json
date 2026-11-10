@@ -7,11 +7,16 @@
         {
             "type": "node",
             "request": "launch",
-            "name": "Launch Program",
+            "name": "Debug LangGraph Supervisor",
+            "program": "${workspaceFolder}/langgraph-test/src/multi-agent-supervisor.mjs",
+            "cwd": "${workspaceFolder}/langgraph-test",
+            "runtimeArgs": [
+                "--experimental-network-inspection"
+            ],
+            "envFile": "${workspaceFolder}/langgraph-test/.env",
             "skipFiles": [
                 "<node_internals>/**"
-            ],
-            "program": "${workspaceFolder}\\langgraph-test\\src\\multi-agent-supervisor.mjs"
+            ]
         }
     ]
 }
