@@ -46,12 +46,12 @@ const VECTOR_DIM = 1024;
  * - dimensions:     期望输出的向量维度
  */
 const embeddings = new OpenAIEmbeddings({
-    apiKey: process.env.OPENAI_API_KEY,
+    apiKey: process.env.EMBEDDINGS_API_KEY,
     model: process.env.EMBEDDINGS_MODEL_NAME,
 
     configuration: {
         // OpenAI兼容接口地址
-        baseURL: process.env.OPENAI_BASE_URL
+        baseURL: process.env.EMBEDDINGS_BASE_URL
     },
 
     // 输出1024维向量
