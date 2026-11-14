@@ -1,0 +1,36 @@
+
+# Node.js dependencies
+node_modules
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+
+# Build output
+dist
+coverage
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Git
+.git
+.gitignore
+
+# Docker
+Dockerfile*
+docker-compose*.yml
+.dockerignore
+
+# Database persistent data
+volumes/
+**/volumes/
+
+# Logs
+logs/
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
