@@ -1,0 +1,23 @@
+{
+  "name": "deep-research-assistant",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@langchain/core": "^1.4.1",
+    "@langchain/langgraph": "^1.7.4",
+    "@langchain/openai": "^1.8.4",
+    "@langchain/quickjs": "^0.6.7",
+    "dedent": "^1.7.2",
+    "deepagents": "^1.16.5",
+    "dotenv": "^18.0.10",
+    "langchain": "^1.6.6",
+    "zod": "^4.6.7"
+  }
+}
