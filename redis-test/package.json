@@ -1,0 +1,25 @@
+{
+  "name": "redis-test",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "docker:up": "set \"DOCKER_VOLUME_DIRECTORY=D:/docker\"  && docker compose -f docker-compose.yml up -d",
+    "docker:recreate": "set \"DOCKER_VOLUME_DIRECTORY=D:/docker\" && docker compose -f docker-compose.yml up -d --force-recreate",
+    "docker:down": "docker compose -f docker-compose.yml down",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@langchain/core": "^1.4.1",
+    "@langchain/langgraph": "^1.7.5",
+    "@langchain/openai": "^1.8.4",
+    "deepagents": "^1.17.0",
+    "dotenv": "^18.0.10",
+    "ioredis": "^6.0.0",
+    "langchain": "^1.6.6",
+    "zod": "^4.6.7"
+  }
+}
