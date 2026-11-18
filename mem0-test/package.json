@@ -1,0 +1,35 @@
+{
+  "name": "mem0-test",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "docker:up": "set \"DOCKER_VOLUME_DIRECTORY=D:/docker\"  && docker compose -f docker-compose.yml up -d",
+    "docker:down": "docker compose -f docker-compose.yml down",
+    "start": "node src/mem0-test.mjs",
+    "cleanup": "node src/mem0-test.mjs --cleanup",
+    "agent": "node src/agent-redis-mem0.mjs",
+    "scoped-memory": "node src/mem0-scoped-memory-test.mjs add",
+    "scoped-memory:search": "node src/mem0-scoped-memory-test.mjs search",
+    "scoped-memory:cleanup": "node src/mem0-scoped-memory-test.mjs --cleanup",
+    "local-api": "node src/mem0-local-api-demo.mjs",
+    "local-api:search": "node src/mem0-local-api-demo.mjs search",
+    "local-api:list": "node src/mem0-local-api-demo.mjs list",
+    "local-api:cleanup": "node src/mem0-local-api-demo.mjs --cleanup",
+    "hybrid-search": "node src/mem0-hybrid-search-test.mjs add",
+    "hybrid-search:run": "node src/mem0-hybrid-search-test.mjs search",
+    "hybrid-search:cleanup": "node src/mem0-hybrid-search-test.mjs --cleanup"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@langchain/core": "^1.4.1",
+    "@langchain/openai": "^1.8.4",
+    "dotenv": "^18.0.10",
+    "ioredis": "^6.0.0",
+    "langchain": "^1.6.6",
+    "mem0ai": "^3.3.1",
+    "zod": "^4.6.7"
+  }
+}
