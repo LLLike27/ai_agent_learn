@@ -19,6 +19,7 @@ import {
   DocumentContentDocument,
 } from './schemas/document-content.schema.js';
 import { RustfsService } from '../storage/rustfs.service.js';
+import { DocumentPipelinePublisher } from '../mq/document-pipeline.publisher.js';
 import { FileParserService } from './parser/file-parser.service.js';
 import {
   decodeUploadFilename,
@@ -45,6 +46,7 @@ export class DocumentService {
     private readonly contentModel: Model<DocumentContentDocument>,
     private readonly fileParserService: FileParserService,
     private readonly rustfs: RustfsService,
+    private readonly pipelinePublisher: DocumentPipelinePublisher,
   ) {}
 
   /**
@@ -256,8 +258,63 @@ export class DocumentService {
   }
 
   /**
+   * 直接发布文档（不做审核）
+   *
+   * 流程：
+   * 1. 校验文档存在且状态为草稿 / 已发布
+   * 2. 写库：status=Published，刷新 publishTime
+   * 3. 读 Mongo 正文，投递 RabbitMQ（RAG 向量化 + Search 全文索引）
+   * 4. 投递失败只打日志，不回滚「已发布」状态
+   *
+   * 异步消费侧见 DocumentPipelineConsumer → PipelineOrchestrator：
+   * - RAG：分块 → 嵌入 → ES(kh_chunk)
+   * - Search：整篇快照 → ES(kh_document)
+   */
+  async publish(id: string) {
+    this.logger.log(`发布文档：documentId=${id}`);
+
+    const doc = await this.em.findOne(DocumentEntity, {
+      where: { id, deleted: false },
+    });
+    if (!doc) {
+      throw new NotFoundException(`Document ${id} not found`);
+    }
+
+    // 仅草稿 / 已发布可发布（已发布再次发布会重建索引）
+    if (
+      doc.status !== DocumentStatus.Draft &&
+      doc.status !== DocumentStatus.Published
+    ) {
+      throw new BadRequestException('当前文档状态不允许发布');
+    }
+
+    doc.status = DocumentStatus.Published;
+    doc.publishTime = new Date();
+    const saved = await this.em.save(doc);
+
+    const contentDoc = await this.contentModel
+      .findOne({ _id: doc.contentId, deleted: false })
+      .lean();
+    const content = contentDoc?.content ?? null;
+
+    // MQ 失败不影响发布成功
+    try {
+      await this.pipelinePublisher.afterPublish(saved, content);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      this.logger.warn(
+        `发布后管线投递失败（不影响发布）：documentId=${id}, error=${message}`,
+      );
+    }
+
+    this.logger.log(`文档发布成功：documentId=${id}`);
+    return { ...saved, content: content ?? '' };
+  }
+
+  /**
    * 软删除文档
-   * Postgres、Mongo 两侧都将 deleted 置为 true（不物理删正文）
+   * Postgres、Mongo 两侧都将 deleted 置为 true（不物理删正文），
+   * 并异步清理 ES 搜索索引与向量块。
    */
   async remove(id: string) {
     const doc = await this.em.findOne(DocumentEntity, {
@@ -273,6 +330,16 @@ export class DocumentService {
       { _id: doc.contentId },
       { $set: { deleted: true } },
     );
+
+    try {
+      await this.pipelinePublisher.afterUnpublish(id);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      this.logger.warn(
+        `删除后索引清理投递失败：documentId=${id}, error=${message}`,
+      );
+    }
+
     return { id, deleted: true };
   }
 
