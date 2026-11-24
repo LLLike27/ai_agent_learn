@@ -3,6 +3,7 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { DocumentService } from './document.service.js';
 import { DocumentController } from './document.controller.js';
+import { FileParserService } from './parser/file-parser.service.js';
 import { DocumentEntity } from './entities/document.entity.js';
 import {
   DocumentContent,
@@ -20,6 +21,7 @@ import {
     ]),
   ],
   controllers: [DocumentController],
-  providers: [DocumentService],
+  providers: [DocumentService, FileParserService],
+  exports: [DocumentService, FileParserService],
 })
 export class DocumentModule {}
