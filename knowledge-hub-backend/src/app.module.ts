@@ -6,6 +6,7 @@ import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { DocumentModule } from './document/document.module.js';
 import { DocumentEntity } from './document/entities/document.entity.js';
+import { DocumentReviewEntity } from './document/entities/document-review.entity.js';
 import { StorageModule } from './storage/storage.module.js';
 import { MqModule } from './mq/mq.module.js';
 import { PipelineModule } from './pipeline/pipeline.module.js';
@@ -25,7 +26,7 @@ import { PipelineModule } from './pipeline/pipeline.module.js';
         username: config.get<string>('POSTGRES_USER', 'user'),
         password: config.get<string>('POSTGRES_PASSWORD', '123456'),
         database: config.get<string>('POSTGRES_DB', 'knowledge_hub'),
-        entities: [DocumentEntity], // 注册所有数据库实体
+        entities: [DocumentEntity, DocumentReviewEntity], // 注册所有数据库实体
         // 自动加载各模块 forFeature 注册的实体（DocumentEntity 等）
         autoLoadEntities: true,
         synchronize: false, // 不自动建表，表结构由 SQL 脚本管理
