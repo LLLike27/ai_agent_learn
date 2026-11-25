@@ -26,6 +26,7 @@
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1175.0",
     "@elastic/elasticsearch": "^8.19.2",
+    "@langchain/core": "^1.5.1",
     "@langchain/openai": "^1.8.5",
     "@langchain/textsplitters": "^1.0.2",
     "@nestjs/common": "^12.0.1",
@@ -43,6 +44,7 @@
     "jszip": "^3.10.2",
     "mammoth": "^1.13.0",
     "mongoose": "^9.12.2",
+    "neo4j-driver": "^6.3.2",
     "officeparser": "^8.9.0",
     "pdf-parse": "^2.4.5",
     "pg": "^8.23.1",
@@ -52,7 +54,8 @@
     "turndown": "^7.2.5",
     "turndown-plugin-gfm": "^1.0.2",
     "typeorm": "^1.1.3",
-    "uuid": "^14.0.3"
+    "uuid": "^14.0.3",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@nestjs/cli": "^12.0.0",
