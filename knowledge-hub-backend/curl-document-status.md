@@ -33,14 +33,14 @@ curl -s -X POST "$BASE/auth/login" `
   -H 'Content-Type: application/json' `
   -d '{"username":"user","password":"123456"}' | jq -r '.accessToken'
 
-$TOKEN='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMDAwMDAwMDAwMDAwMDAwMDAzIiwidXNlcm5hbWUiOiJ1c2VyIiwidHlwZSI6ImFjY2VzcyIsImlhdCI6MTc5NTg3MzI5MSwiZXhwIjoxNzk1ODgwNDkxfQ.q0vmiBSvmshDDJzeNDoIj-QTrSZDAZm5uMGrkGs-gOw'
+$TOKEN='替换成 user 的 accessToken'
 
 # 审核员：待办列表、approve/reject
 curl -s -X POST "$BASE/auth/login" `
   -H 'Content-Type: application/json' `
   -d '{"username":"reviewer","password":"123456"}' | jq -r '.accessToken'
 
-$REVIEWER_TOKEN='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMDAwMDAwMDAwMDAwMDAwMDAyIiwidXNlcm5hbWUiOiJyZXZpZXdlciIsInR5cGUiOiJhY2Nlc3MiLCJpYXQiOjE3OTU4NzMzMjAsImV4cCI6MTc5NTg4MDUyMH0.-WcSkl9VgP3gXIhvAJ2SlgPQuixudPbRuqjdE8MCCKc'
+$REVIEWER_TOKEN='替换成 reviewer 的 accessToken'
 ```
 
 ---
@@ -59,7 +59,7 @@ curl -s -X POST "$BASE/documents/upload/parse" `
 ```
 
 ```bash
-$DOC_ID='385062926177800192'
+$DOC_ID='替换成返回的 documentId'
 ```
 
 可选：查看解析后的完整正文
@@ -91,7 +91,7 @@ curl -s "$BASE/documents/reviews/tasks/pending-count" `
 ```
 
 ```bash
-TASK_ID='替换成 reviews/current 或 tasks 列表里的 id'
+$TASK_ID='替换成 reviews/current 或 tasks 列表里的 id'
 ```
 
 ### 4. 审核通过 → status=1 + 写入索引
