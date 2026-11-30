@@ -103,7 +103,9 @@ export class AuthService {
     return this.buildLoginResult(user);
   }
 
-  async register(dto: RegisterDto): Promise<{
+  async register(
+    dto: RegisterDto,
+  ): Promise<{
     userId: string;
     message: string;
     emailVerificationRequired?: boolean;

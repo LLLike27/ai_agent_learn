@@ -7,15 +7,17 @@ import {
 import { Reflector } from '@nestjs/core';
 import { AuthUser } from './auth-user.interface.js';
 import { ROLES_KEY } from './decorators/roles.decorator.js';
+import { IS_PUBLIC_KEY } from './decorators/public.decorator.js';
 import { RoleCodeValue } from '../common/constants/roles.js';
 
 /**
- * 角色守卫（RBAC 简化版）
+ * 角色守卫
  *
  * <p>在 {@link JwtAuthGuard} 之后执行（同为 APP_GUARD，按注册顺序：先 JWT、后 Roles）。</p>
  *
  * <p>规则：</p>
  * <ul>
+ *   <li>接口标 {@link Public} → 直接放行（跳过角色校验，与 JwtAuthGuard 保持一致）</li>
  *   <li>接口未标 {@link Roles} → 放行（仅要求已登录）</li>
  *   <li>接口标了 {@code @Roles('ROLE_REVIEWER', ...)} → request.user.roles 须命中其一</li>
  *   <li>不满足 → 403 权限不足</li>
@@ -28,6 +30,14 @@ export class RolesGuard implements CanActivate {
   constructor(private readonly reflector: Reflector) {}
 
   canActivate(context: ExecutionContext): boolean {
+    const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
+      context.getHandler(),
+      context.getClass(),
+    ]);
+    if (isPublic) {
+      return true;
+    }
+
     const requiredRoles = this.reflector.getAllAndOverride<RoleCodeValue[]>(
       ROLES_KEY,
       [context.getHandler(), context.getClass()],

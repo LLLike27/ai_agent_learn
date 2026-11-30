@@ -13,6 +13,12 @@ import { UserModule } from './user/user.module.js';
 import { UserEntity } from './user/entities/user.entity.js';
 import { RoleEntity } from './user/entities/role.entity.js';
 import { UserRoleEntity } from './user/entities/user-role.entity.js';
+import { PermissionEntity } from './user/entities/permission.entity.js';
+import { RolePermissionEntity } from './user/entities/role-permission.entity.js';
+import { UserPermissionEntity } from './user/entities/user-permission.entity.js';
+import { TeamEntity } from './team/entities/team.entity.js';
+import { TeamMemberEntity } from './team/entities/team-member.entity.js';
+import { TeamModule } from './team/team.module.js';
 import { RedisModule } from './redis/redis.module.js';
 import { StorageModule } from './storage/storage.module.js';
 import { MqModule } from './mq/mq.module.js';
@@ -57,6 +63,11 @@ import { PipelineModule } from './pipeline/pipeline.module.js';
           UserEntity,
           RoleEntity,
           UserRoleEntity,
+          PermissionEntity,
+          RolePermissionEntity,
+          UserPermissionEntity,
+          TeamEntity,
+          TeamMemberEntity,
         ], // 注册所有数据库实体
         // 自动加载各模块 forFeature 注册的实体（DocumentEntity 等）
         autoLoadEntities: true,
@@ -75,6 +86,7 @@ import { PipelineModule } from './pipeline/pipeline.module.js';
     DocumentModule,
     AuthModule,
     UserModule,
+    TeamModule,
   ],
 
   controllers: [AppController],

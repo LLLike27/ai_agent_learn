@@ -1,141 +1,121 @@
-# 用户管理测试 curl（第二期）
+# RBAC / 权限 / 团队测试 curl
 
-含：User CRUD、角色分配、Role CRUD、个人资料/改密/统计。
+含：Permission 树 CRUD、角色/用户绑权限、`@RequirePermission()`、团队管理。
 
-**第三期未做**：Permission 树、`@RequirePermission()`、用户/角色绑权限、团队管理。
-
-需 `admin` 账号 JWT。鉴权见 `curl-auth.md`。
+鉴权见 `curl-auth.md`。管理员 `admin` 拥有全部 `system:*` 权限。
 
 ```bash
-export BASE=http://localhost:3000
+$BASE='http://localhost:3000'
 
-curl -s -X POST "$BASE/auth/login" \
-  -H 'Content-Type: application/json' \
+curl -s -X POST "$BASE/auth/login" `
+  -H 'Content-Type: application/json' `
   -d '{"username":"admin","password":"123456"}' | jq -r '.accessToken'
 
-ADMIN_TOKEN='替换成 admin accessToken'
-
-curl -s -X POST "$BASE/auth/login" \
-  -H 'Content-Type: application/json' \
-  -d '{"username":"user","password":"123456"}' | jq -r '.accessToken'
-
-USER_TOKEN='替换成 user accessToken'
+$ADMIN_TOKEN='替换成 admin accessToken'
 ```
 
 ---
 
-## 1. 角色管理（CRUD）
+## 1. 当前用户权限（auth/me）
+
+登录后 `userInfo` 含 `roles` 与 `permissions`：
 
 ```bash
-# 列表（分配前查看）
-curl -s "$BASE/roles/list" \
-  -H "Authorization: Bearer $ADMIN_TOKEN" | jq
-
-# 创建
-curl -s -X POST "$BASE/roles" \
-  -H "Authorization: Bearer $ADMIN_TOKEN" \
-  -H 'Content-Type: application/json' \
-  -d '{"roleName":"内容编辑","roleCode":"ROLE_EDITOR","description":"可编辑内容"}' | jq
-
-# 查询 / 更新 / 删除
-ROLE_ID='替换成角色 id'
-
-curl -s "$BASE/roles/${ROLE_ID}" \
-  -H "Authorization: Bearer $ADMIN_TOKEN" | jq
-
-curl -s -X PUT "$BASE/roles/${ROLE_ID}" \
-  -H "Authorization: Bearer $ADMIN_TOKEN" \
-  -H 'Content-Type: application/json' \
-  -d '{"roleName":"内容编辑 v2","description":"更新描述"}' | jq
-
-curl -s -X DELETE "$BASE/roles/${ROLE_ID}" \
-  -H "Authorization: Bearer $ADMIN_TOKEN" | jq
+curl -s "$BASE/auth/me" `
+  -H "Authorization: Bearer $ADMIN_TOKEN" | jq '{roles: .roles, permissions: .permissions}'
 ```
 
 ---
 
-## 2. 用户分页 / CRUD
+## 2. 权限树
 
 ```bash
-curl -s "$BASE/users/page?page=1&pageSize=10" \
+curl -s "$BASE/permissions/tree" `
   -H "Authorization: Bearer $ADMIN_TOKEN" | jq
 
-curl -s "$BASE/users/page?keyword=user&roleCode=ROLE_USER&status=1" \
+curl -s "$BASE/permissions/list" `
+  -H "Authorization: Bearer $ADMIN_TOKEN" | jq
+
+curl -s "$BASE/permissions/page?page=1&pageSize=20&keyword=document" `
   -H "Authorization: Bearer $ADMIN_TOKEN" | jq
 ```
 
 ```bash
-curl -s -X POST "$BASE/users" \
-  -H "Authorization: Bearer $ADMIN_TOKEN" \
-  -H 'Content-Type: application/json' \
+curl -s -X POST "$BASE/permissions" `
+  -H "Authorization: Bearer $ADMIN_TOKEN" `
+  -H 'Content-Type: application/json' `
   -d '{
-    "username": "editor01",
-    "password": "123456",
-    "email": "editor01@company.com",
-    "realName": "编辑小王",
-    "roleCodes": ["ROLE_USER", "ROLE_REVIEWER"]
+    "permissionName": "导出文档",
+    "permissionCode": "document:export",
+    "permissionType": 2,
+    "parentId": "4000000000000000002",
+    "sort": 6
   }' | jq
-```
 
-```bash
-NEW_USER_ID='替换成返回的 id'
+$PERM_ID='替换成返回 id'
 
-curl -s "$BASE/users/${NEW_USER_ID}" \
-  -H "Authorization: Bearer $ADMIN_TOKEN" | jq
+curl -s -X PUT "$BASE/permissions/${PERM_ID}" `
+  -H "Authorization: Bearer $ADMIN_TOKEN" `
+  -H 'Content-Type: application/json' `
+  -d '{"permissionName": "导出文档 v2"}' | jq
 
-curl -s -X PUT "$BASE/users/${NEW_USER_ID}" \
-  -H "Authorization: Bearer $ADMIN_TOKEN" \
-  -H 'Content-Type: application/json' \
-  -d '{"realName": "编辑小王 v2", "status": 1}' | jq
-
-curl -s -X DELETE "$BASE/users/${NEW_USER_ID}" \
+curl -s -X DELETE "$BASE/permissions/${PERM_ID}" `
   -H "Authorization: Bearer $ADMIN_TOKEN" | jq
 ```
 
 ---
 
-## 3. 角色分配（全量替换）
+## 3. 角色绑权限
 
 ```bash
-curl -s "$BASE/users/1000000000000000002/roles" \
+# 审核员角色 id = 2000000000000000002
+curl -s "$BASE/roles/2000000000000000002/permissions" `
   -H "Authorization: Bearer $ADMIN_TOKEN" | jq
 
-curl -s -X PUT "$BASE/users/1000000000000000002/roles" \
-  -H "Authorization: Bearer $ADMIN_TOKEN" \
-  -H 'Content-Type: application/json' \
-  -d '{"roleCodes": ["ROLE_REVIEWER"]}' | jq
+curl -s -X PUT "$BASE/roles/2000000000000000002/permissions" `
+  -H "Authorization: Bearer $ADMIN_TOKEN" `
+  -H 'Content-Type: application/json' `
+  -d '{"permissionIds": ["4000000000000000011", "4000000000000000015"]}' | jq
 ```
 
 ---
 
-## 4. 当前用户：资料 / 改密 / 统计
+## 4. 用户直接绑权限
 
 ```bash
-curl -s -X PUT "$BASE/users/me" \
-  -H "Authorization: Bearer $USER_TOKEN" \
-  -H 'Content-Type: application/json' \
-  -d '{"realName":"普通用户","avatar":"https://example.com/avatar.png"}' | jq
+curl -s "$BASE/users/1000000000000000003/permissions" `
+  -H "Authorization: Bearer $ADMIN_TOKEN" | jq
 
-curl -s -X PUT "$BASE/users/password/change" \
-  -H "Authorization: Bearer $USER_TOKEN" \
-  -H 'Content-Type: application/json' \
-  -d '{"oldPassword":"123456","newPassword":"654321"}' | jq
-
-curl -s "$BASE/users/me/stats" \
-  -H "Authorization: Bearer $USER_TOKEN" | jq
+curl -s -X PUT "$BASE/users/1000000000000000003/permissions" `
+  -H "Authorization: Bearer $ADMIN_TOKEN" `
+  -H 'Content-Type: application/json' `
+  -d '{"permissionIds": ["4000000000000000012"]}' | jq
 ```
 
 ---
 
-## 5. 管理员重置用户密码
+## 5. 团队管理
+
+团队树公开（无需登录）：
 
 ```bash
-curl -s -X PUT "$BASE/users/1000000000000000003/password/reset" \
-  -H "Authorization: Bearer $ADMIN_TOKEN" \
-  -H 'Content-Type: application/json' \
-  -d '{"newPassword":"123456"}' | jq
+curl -s "$BASE/teams/tree" | jq
+```
+
+管理接口需 admin + `system:team`：
+
+```bash
+curl -s "$BASE/teams/page?page=1" `
+  -H "Authorization: Bearer $ADMIN_TOKEN" | jq
+
+curl -s -X POST "$BASE/teams" `
+  -H "Authorization: Bearer $ADMIN_TOKEN" `
+  -H 'Content-Type: application/json' `
+  -d '{"teamName":"前端组","teamCode":"FE","parentId":"8000000000000000001"}' | jq
 ```
 
 ---
 
 未安装 `jq` 时去掉 `| jq` 即可。
+
+用户 CRUD 见 `curl-users.md`。
