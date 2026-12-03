@@ -23,6 +23,7 @@ import { StorageModule } from './storage/storage.module.js';
 import { MqModule } from './mq/mq.module.js';
 import { PipelineModule } from './pipeline/pipeline.module.js';
 import { SearchModule } from './search/search.module.js';
+import { AiModule } from './ai/ai.module.js';
 import { GraphModule } from './graph/graph.module.js';
 
 @Module({
@@ -88,6 +89,7 @@ import { GraphModule } from './graph/graph.module.js';
     AuthModule,
     TeamModule,
     SearchModule,
+    AiModule,
     GraphModule,
   ],
 

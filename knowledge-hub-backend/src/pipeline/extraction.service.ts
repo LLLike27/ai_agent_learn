@@ -46,7 +46,7 @@ export class ExtractionService {
     const baseUrl =
       config.get<string>('OPENAI_BASE_URL') ||
       config.get<string>('LLM_BASE_URL') ||
-      'https://dashscope.aliyuncs.com/compatible-mode/v1';
+      'https://ws-b94dya4ch5k31mkj.cn-beijing.maas.aliyuncs.com/compatible-mode/v1';
     const model =
       config.get<string>('MODEL_NAME') ||
       config.get<string>('LLM_MODEL') ||
