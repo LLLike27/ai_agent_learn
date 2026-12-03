@@ -9,7 +9,7 @@ import { DocumentModule } from './document/document.module.js';
 import { DocumentEntity } from './document/entities/document.entity.js';
 import { DocumentReviewEntity } from './document/entities/document-review.entity.js';
 import { AuthModule } from './auth/auth.module.js';
-import { UserModule } from './user/user.module.js';
+// import { UserModule } from './user/user.module.js';
 import { UserEntity } from './user/entities/user.entity.js';
 import { RoleEntity } from './user/entities/role.entity.js';
 import { UserRoleEntity } from './user/entities/user-role.entity.js';
@@ -23,6 +23,8 @@ import { RedisModule } from './redis/redis.module.js';
 import { StorageModule } from './storage/storage.module.js';
 import { MqModule } from './mq/mq.module.js';
 import { PipelineModule } from './pipeline/pipeline.module.js';
+import { SearchModule } from './search/search.module.js';
+import { GraphModule } from './graph/graph.module.js';
 
 @Module({
   imports: [
@@ -85,8 +87,10 @@ import { PipelineModule } from './pipeline/pipeline.module.js';
     }),
     DocumentModule,
     AuthModule,
-    UserModule,
+    // UserModule,
     TeamModule,
+    SearchModule,
+    GraphModule,
   ],
 
   controllers: [AppController],
