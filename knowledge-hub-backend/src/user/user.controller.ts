@@ -21,6 +21,7 @@ import { Roles } from '../auth/decorators/roles.decorator.js';
 import { RequirePermission } from '../auth/decorators/require-permission.decorator.js';
 import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
 import { RoleCode } from '../common/constants/roles.js';
+import { SnowflakeIdPipe } from '../common/pipes/snowflake-id.pipe.js';
 import type { AuthUser } from '../auth/auth-user.interface.js';
 
 @Controller('users')
@@ -61,7 +62,7 @@ export class UserController {
 
   @Get(':id')
   @Roles(RoleCode.ADMIN)
-  getUser(@Param('id') id: string) {
+  getUser(@Param('id', SnowflakeIdPipe) id: string) {
     return this.userService.getUserVO(id);
   }
 
@@ -74,27 +75,27 @@ export class UserController {
 
   @Put(':id')
   @Roles(RoleCode.ADMIN)
-  updateUser(@Param('id') id: string, @Body() dto: UpdateUserDto) {
+  updateUser(@Param('id', SnowflakeIdPipe) id: string, @Body() dto: UpdateUserDto) {
     return this.userService.updateUser(id, dto);
   }
 
   @Delete(':id')
   @Roles(RoleCode.ADMIN)
-  async deleteUser(@Param('id') id: string) {
+  async deleteUser(@Param('id', SnowflakeIdPipe) id: string) {
     await this.userService.deleteUser(id);
     return { message: '删除成功' };
   }
 
   @Put(':id/password/reset')
   @Roles(RoleCode.ADMIN)
-  async resetPassword(@Param('id') id: string, @Body() dto: ResetPasswordDto) {
+  async resetPassword(@Param('id', SnowflakeIdPipe) id: string, @Body() dto: ResetPasswordDto) {
     await this.userService.resetPassword(id, dto.newPassword);
     return { message: '密码重置成功' };
   }
 
   @Get(':id/roles')
   @Roles(RoleCode.ADMIN)
-  async getUserRoles(@Param('id') id: string) {
+  async getUserRoles(@Param('id', SnowflakeIdPipe) id: string) {
     const roleCodes = await this.userService.getUserRoleCodes(id);
     return { userId: id, roleCodes };
   }
@@ -102,7 +103,7 @@ export class UserController {
   @Put(':id/roles')
   @Roles(RoleCode.ADMIN)
   @RequirePermission('system:user')
-  async assignRoles(@Param('id') id: string, @Body() dto: AssignRolesDto) {
+  async assignRoles(@Param('id', SnowflakeIdPipe) id: string, @Body() dto: AssignRolesDto) {
     const roleCodes = await this.userService.replaceRoles(id, dto.roleCodes);
     return { userId: id, roleCodes };
   }
@@ -110,7 +111,7 @@ export class UserController {
   @Get(':id/permissions')
   @Roles(RoleCode.ADMIN)
   @RequirePermission('system:user')
-  async getUserPermissions(@Param('id') id: string) {
+  async getUserPermissions(@Param('id', SnowflakeIdPipe) id: string) {
     await this.userService.findByIdOrThrow(id);
     const permissionCodes =
       await this.permissionService.getUserPermissionCodes(id);
@@ -123,7 +124,7 @@ export class UserController {
   @Roles(RoleCode.ADMIN)
   @RequirePermission('system:user')
   async assignUserPermissions(
-    @Param('id') id: string,
+    @Param('id', SnowflakeIdPipe) id: string,
     @Body() dto: AssignPermissionIdsDto,
   ) {
     await this.userService.findByIdOrThrow(id);

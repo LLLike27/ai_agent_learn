@@ -25,6 +25,7 @@ import type { AuthUser } from '../auth/auth-user.interface.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
 import { RequirePermission } from '../auth/decorators/require-permission.decorator.js';
 import { RoleCode } from '../common/constants/roles.js';
+import { SnowflakeIdPipe } from '../common/pipes/snowflake-id.pipe.js';
 import { PermissionCode } from '../common/constants/permissions.js';
 
 /** 文档接口：JWT + 权限码；审核操作另需 ROLE_REVIEWER / ROLE_ADMIN */
@@ -87,42 +88,42 @@ export class DocumentController {
   /** 发布文档（需审核时进入待审；免审则直接发布并投递 MQ） */
   @Put(':id/publish')
   @RequirePermission(PermissionCode.documentEdit)
-  publish(@Param('id') id: string, @CurrentUser() user: AuthUser) {
+  publish(@Param('id', SnowflakeIdPipe) id: string, @CurrentUser() user: AuthUser) {
     return this.documentService.publish(id, user);
   }
 
   /** 归档：Published → Archived，并清 RAG/Search/KG 索引 */
   @Put(':id/archive')
   @RequirePermission(PermissionCode.documentEdit)
-  archive(@Param('id') id: string, @CurrentUser() user: AuthUser) {
+  archive(@Param('id', SnowflakeIdPipe) id: string, @CurrentUser() user: AuthUser) {
     return this.documentService.archive(id, user);
   }
 
   /** 下架编辑：Published → Draft，清索引后可改内容再提审/发布 */
   @Put(':id/save-draft')
   @RequirePermission(PermissionCode.documentEdit)
-  saveAsDraft(@Param('id') id: string, @CurrentUser() user: AuthUser) {
+  saveAsDraft(@Param('id', SnowflakeIdPipe) id: string, @CurrentUser() user: AuthUser) {
     return this.documentService.saveAsDraft(id, user);
   }
 
   /** 单独提交审核（也可由 publish 在需审核时内部调用） */
   @Post(':id/reviews/submit')
   @RequirePermission(PermissionCode.documentEdit)
-  submitReview(@Param('id') id: string, @CurrentUser() user: AuthUser) {
+  submitReview(@Param('id', SnowflakeIdPipe) id: string, @CurrentUser() user: AuthUser) {
     return this.reviewService.submitForReview(id, user);
   }
 
   /** 当前待审记录（review_result IS NULL） */
   @Get(':id/reviews/current')
   @RequirePermission(PermissionCode.documentList, PermissionCode.documentReview)
-  getCurrentReview(@Param('id') id: string) {
+  getCurrentReview(@Param('id', SnowflakeIdPipe) id: string) {
     return this.reviewService.getCurrentReview(id);
   }
 
   /** 该文档全部审核历史，按 created_at 倒序 */
   @Get(':id/reviews/history')
   @RequirePermission(PermissionCode.documentList, PermissionCode.documentReview)
-  getReviewHistory(@Param('id') id: string) {
+  getReviewHistory(@Param('id', SnowflakeIdPipe) id: string) {
     return this.reviewService.getReviewHistory(id);
   }
 
@@ -131,7 +132,7 @@ export class DocumentController {
   @Roles(RoleCode.REVIEWER, RoleCode.ADMIN)
   @RequirePermission(PermissionCode.documentReview)
   approveReview(
-    @Param('taskId') taskId: string,
+    @Param('taskId', SnowflakeIdPipe) taskId: string,
     @Body() dto: ReviewDecisionDto,
     @CurrentUser() user: AuthUser,
   ) {
@@ -148,7 +149,7 @@ export class DocumentController {
   @Roles(RoleCode.REVIEWER, RoleCode.ADMIN)
   @RequirePermission(PermissionCode.documentReview)
   rejectReview(
-    @Param('taskId') taskId: string,
+    @Param('taskId', SnowflakeIdPipe) taskId: string,
     @Body() dto: ReviewDecisionDto,
     @CurrentUser() user: AuthUser,
   ) {
@@ -163,7 +164,7 @@ export class DocumentController {
   /** 查询文档详情（含正文） */
   @Get(':id')
   @RequirePermission(PermissionCode.documentList)
-  findOne(@Param('id') id: string) {
+  findOne(@Param('id', SnowflakeIdPipe) id: string) {
     return this.documentService.findOne(id);
   }
 
@@ -171,7 +172,7 @@ export class DocumentController {
   @Patch(':id')
   @RequirePermission(PermissionCode.documentEdit)
   update(
-    @Param('id') id: string,
+    @Param('id', SnowflakeIdPipe) id: string,
     @Body() dto: UpdateDocumentDto,
     @CurrentUser() user: AuthUser,
   ) {
@@ -181,7 +182,7 @@ export class DocumentController {
   /** 软删除文档 */
   @Delete(':id')
   @RequirePermission(PermissionCode.documentDelete)
-  remove(@Param('id') id: string, @CurrentUser() user: AuthUser) {
+  remove(@Param('id', SnowflakeIdPipe) id: string, @CurrentUser() user: AuthUser) {
     return this.documentService.remove(id, user);
   }
 }

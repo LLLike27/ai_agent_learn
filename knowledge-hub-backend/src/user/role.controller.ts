@@ -14,6 +14,7 @@ import { AssignPermissionIdsDto } from './dto/permission.dto.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
 import { RequirePermission } from '../auth/decorators/require-permission.decorator.js';
 import { RoleCode } from '../common/constants/roles.js';
+import { SnowflakeIdPipe } from '../common/pipes/snowflake-id.pipe.js';
 
 @Controller('roles')
 @Roles(RoleCode.ADMIN)
@@ -35,7 +36,7 @@ export class RoleController {
   }
 
   @Get(':id')
-  async getRole(@Param('id') id: string) {
+  async getRole(@Param('id', SnowflakeIdPipe) id: string) {
     const role = await this.roleService.getById(id);
     return {
       id: role.id,
@@ -58,7 +59,7 @@ export class RoleController {
   }
 
   @Put(':id')
-  async updateRole(@Param('id') id: string, @Body() dto: UpdateRoleDto) {
+  async updateRole(@Param('id', SnowflakeIdPipe) id: string, @Body() dto: UpdateRoleDto) {
     const role = await this.roleService.update(id, dto);
     return {
       id: role.id,
@@ -70,14 +71,14 @@ export class RoleController {
   }
 
   @Delete(':id')
-  async deleteRole(@Param('id') id: string) {
+  async deleteRole(@Param('id', SnowflakeIdPipe) id: string) {
     await this.roleService.delete(id);
     return { message: '删除成功' };
   }
 
   @Get(':id/permissions')
   @RequirePermission('system:role')
-  async getRolePermissions(@Param('id') id: string) {
+  async getRolePermissions(@Param('id', SnowflakeIdPipe) id: string) {
     const permissionIds = await this.permissionService.getRolePermissionIds(id);
     return { roleId: id, permissionIds };
   }
@@ -85,7 +86,7 @@ export class RoleController {
   @Put(':id/permissions')
   @RequirePermission('system:role')
   async assignRolePermissions(
-    @Param('id') id: string,
+    @Param('id', SnowflakeIdPipe) id: string,
     @Body() dto: AssignPermissionIdsDto,
   ) {
     const permissionIds = await this.permissionService.assignRolePermissions(

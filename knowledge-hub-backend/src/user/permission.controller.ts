@@ -18,6 +18,7 @@ import {
 import { RequirePermission } from '../auth/decorators/require-permission.decorator.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
 import { RoleCode } from '../common/constants/roles.js';
+import { SnowflakeIdPipe } from '../common/pipes/snowflake-id.pipe.js';
 
 @Controller('permissions')
 @Roles(RoleCode.ADMIN)
@@ -44,13 +45,13 @@ export class PermissionController {
 
   @Get(':id/children')
   @RequirePermission('system:permission')
-  async children(@Param('id') id: string) {
+  async children(@Param('id', SnowflakeIdPipe) id: string) {
     return this.permissionService.getChildren(id);
   }
 
   @Get(':id')
   @RequirePermission('system:permission')
-  async getById(@Param('id') id: string) {
+  async getById(@Param('id', SnowflakeIdPipe) id: string) {
     return this.permissionService.getById(id);
   }
 
@@ -62,13 +63,13 @@ export class PermissionController {
 
   @Put(':id')
   @RequirePermission('system:permission:edit')
-  async update(@Param('id') id: string, @Body() dto: UpdatePermissionDto) {
+  async update(@Param('id', SnowflakeIdPipe) id: string, @Body() dto: UpdatePermissionDto) {
     return this.permissionService.update(id, dto);
   }
 
   @Delete(':id')
   @RequirePermission('system:permission:delete')
-  async delete(@Param('id') id: string) {
+  async delete(@Param('id', SnowflakeIdPipe) id: string) {
     await this.permissionService.delete(id);
     return { message: '删除成功' };
   }
