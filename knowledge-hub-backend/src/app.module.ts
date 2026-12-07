@@ -1,6 +1,6 @@
-import { TypeOrmModule } from '@nestjs/typeorm';
-import { ConfigModule, ConfigService } from '@nestjs/config';
 import { Module } from '@nestjs/common';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { TypeOrmModule } from '@nestjs/typeorm';
 import { MongooseModule } from '@nestjs/mongoose';
 import { MailerModule } from '@nestjs-modules/mailer';
 import { AppController } from './app.controller.js';
@@ -19,19 +19,18 @@ import { TeamEntity } from './team/entities/team.entity.js';
 import { TeamMemberEntity } from './team/entities/team-member.entity.js';
 import { TeamModule } from './team/team.module.js';
 import { RedisModule } from './redis/redis.module.js';
-import { StorageModule } from './storage/storage.module.js';
 import { MqModule } from './mq/mq.module.js';
 import { PipelineModule } from './pipeline/pipeline.module.js';
+import { StorageModule } from './storage/storage.module.js';
 import { SearchModule } from './search/search.module.js';
 import { AiModule } from './ai/ai.module.js';
 import { GraphModule } from './graph/graph.module.js';
+import { AiSessionEntity } from './ai/entities/ai-session.entity.js';
+import { AiMessageEntity } from './ai/entities/ai-message.entity.js';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
-    PipelineModule,
-    MqModule,
-    StorageModule,
     RedisModule,
     MailerModule.forRootAsync({
       inject: [ConfigService],
@@ -50,6 +49,9 @@ import { GraphModule } from './graph/graph.module.js';
         },
       }),
     }),
+    PipelineModule,
+    MqModule,
+    StorageModule,
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
@@ -70,9 +72,11 @@ import { GraphModule } from './graph/graph.module.js';
           UserPermissionEntity,
           TeamEntity,
           TeamMemberEntity,
+          AiSessionEntity,
+          AiMessageEntity,
         ], // 注册所有数据库实体
         // 自动加载各模块 forFeature 注册的实体（DocumentEntity 等）
-        autoLoadEntities: true,
+        // autoLoadEntities: true,
         synchronize: false, // 不自动建表，表结构由 SQL 脚本管理
       }),
     }),
@@ -92,7 +96,6 @@ import { GraphModule } from './graph/graph.module.js';
     AiModule,
     GraphModule,
   ],
-
   controllers: [AppController],
   providers: [AppService],
 })
