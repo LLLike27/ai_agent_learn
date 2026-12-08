@@ -1,128 +1,156 @@
 # ai_agent_learn
 
-AI Agent 学习项目 - 使用 LangChain + MCP + Anthropic API
+AI Agent 全栈学习与实战仓库，涵盖 **LangChain / LangGraph / DeepAgents**、**RAG 与知识图谱（Milvus / Elasticsearch / Neo4j）**、**多模态与语音（ASR / TTS / 图像生成）**、**Agent 可观测性与评测（LangSmith / Langfuse）** 以及基于 **NestJS + React** 的综合实战项目。
 
 ## 学习课程
 
-本项目是基于以下课程的学习实践：
+本项目初期基于以下课程展开学习与实践，后续逐步扩展了全栈实战模块：
 
-📚 **AI Agent 完整学习课程** - 由 [QuarkGluonPlasma](https://github.com/QuarkGluonPlasma) 提供
+- **AI Agent 完整学习课程** - 由 [QuarkGluonPlasma](https://github.com/QuarkGluonPlasma) 提供
+- **课程源码仓库**: [ai-agent-course-code](https://github.com/QuarkGluonPlasma/ai-agent-course-code)
 
-- **源码仓库**: [ai-agent-course-code](https://github.com/QuarkGluonPlasma/ai-agent-course-code)
-- **课程内容**:
-  - LangChain 框架详解
-  - AI Agent 设计与实现
-  - Model Context Protocol (MCP) 应用
-  - 多种 LLM 提供商集成
-  - 实战项目开发
+---
 
-强烈推荐学习这个课程，获取完整的知识体系和最佳实践！
+## 项目模块总览
 
-## 项目结构
+仓库按主题拆分为多个独立子项目（各子项目通常自带独立的 `package.json`、`.env.example` 或 `docker-compose.yml`）：
 
-```
-.
-├── tool-test/                 # 工具测试目录
-│   ├── src/                   # 源代码
-│   │   ├── all-tools.mjs      # LangChain 工具定义
-│   │   ├── hello-langchain.mjs # OpenAI 简单示例
-│   │   ├── mini-cursor.mjs     # Anthropic Agent 示例
-│   │   ├── tool-file-read.mjs # 文件读取工具示例
-│   │   ├── my-mcp-server.mjs   # 本地 MCP Server
-│   │   ├── mcp-test.mjs        # MCP 测试脚本
-│   │   ├── langchain-mcp-test.mjs # LangChain MCP 适配器测试
-│   │   └── test-anthropic.mjs  # Anthropic 配置测试
-│   ├── .env                    # 环境变量配置
-│   ├── package.json            # 项目依赖
-│   └── react-todo-app/         # React TodoList 应用
-└── README.md                   # 本文件
-```
+### 1. LangChain 基础与核心能力
 
-## 环境配置
+| 目录 | 说明 | 核心技术 / 内容 |
+| --- | --- | --- |
+| [tool-test](./tool-test) | LangChain 基础与工具调用 | OpenAI / Anthropic 接入、文件/命令工具、本地 MCP Server、`@langchain/mcp-adapters`、React Todo 示例 |
+| [prompt-template-test](./prompt-template-test) | Prompt 模板编排 | `PromptTemplate`、`ChatPromptTemplate`、`FewShot`、`ExampleSelector`、`MessagesPlaceholder`、`PipelinePromptTemplate` |
+| [output-parser-test](./output-parser-test) | 结构化输出解析 | `JsonOutputParser`、`StructuredOutputParser`、`withStructuredOutput`、Tool Calls 参数解析 |
+| [runnable-test](./runnable-test) | Runnable 链式编排 | LCEL / Runnable 写法对比与实践 |
+| [memory-test](./memory-test) | 对话记忆基础 | 滑动窗口消息截断、本地 JSON 历史持久化、结合 Milvus 的历史记忆 |
 
-### 1. OpenAI 配置
+### 2. RAG、检索与文档解析
+
+| 目录 | 说明 | 核心技术 / 内容 |
+| --- | --- | --- |
+| [rag-test](./rag-test) | RAG 基础与文本切分 | 文档加载（Cheerio）、`Character` / `RecursiveCharacter` / `Token` / Code / Markdown / LaTeX 切分器、Tiktoken |
+| [milvus-test](./milvus-test) | Milvus 向量库实战 | Milvus 增删改查、EPUB 电子书分块入库与 RAG 问答 |
+| [advanced-rag](./advanced-rag) | 进阶 RAG（Agentic RAG） | 基于 LangGraph + Milvus 的 Query Router、Multi-Hop 多跳检索、Web Fallback |
+| [neo4j-graphrag](./neo4j-graphrag) | 图数据库与 GraphRAG | Neo4j Cypher 实践、LangGraph + Neo4j GraphRAG |
+| [mineru-test](./mineru-test) | MinerU 文档解析 Demo | `axios` 调用 MinerU Agent 免 Token 解析与 Precise v4（单文件上传 / URL / 批量任务） |
+
+### 3. Agent 框架、工作流与长期记忆
+
+| 目录 | 说明 | 核心技术 / 内容 |
+| --- | --- | --- |
+| [langgraph-test](./langgraph-test) | LangGraph 状态机编排 | 基础图、条件路由、循环重试、Memory/SQLite Checkpointer、Human-in-the-loop `interrupt`、Multi-Agent Supervisor |
+| [deepagents-test](./deepagents-test) | DeepAgents 中间件实验 | `deepagents`、`createMiddleware` 生命周期钩子（`beforeAgent` / `beforeModel` / `afterModel` / `afterAgent`） |
+| [deep-research-assistant](./deep-research-assistant) | 深度研究助手 | DeepAgents 主从协作（`researcher` 子代理）、`@langchain/quickjs` 代码沙箱、联网搜索与调研报告输出 |
+| [mem0-test](./mem0-test) | Mem0 长期记忆 | `mem0ai` 本地 API、Scoped Memory、混合检索与 Redis 记忆代理 |
+
+### 4. 可观测性与评测
+
+| 目录 | 说明 | 核心技术 / 内容 |
+| --- | --- | --- |
+| [langsmith-test](./langsmith-test) | LangSmith 追踪与评测 | `langsmith`、`openevals` 评测、Milvus RAG Agent CLI |
+| [langfuse-test](./langfuse-test) | Langfuse Trace 与评测 | OpenTelemetry + `@langfuse/langchain` 全链路追踪、`dataset.runExperiment` 离线评测 |
+
+### 5. 多模态与语音交互
+
+| 目录 | 说明 | 核心技术 / 内容 |
+| --- | --- | --- |
+| [multi-modal-agent](./multi-modal-agent) | 多模态理解示例 | DashScope OpenAI 兼容接口实现图像、音频、视频理解及 STS 临时凭证获取 |
+| [tts-stt-test](./tts-stt-test) | 语音合成与识别脚本 | WebSocket 流式 TTS 语音合成、ASR 语音识别及联合测试 |
+
+### 6. 基础设施与中间件实验
+
+| 目录 | 说明 | 核心技术 / 内容 |
+| --- | --- | --- |
+| [es-test](./es-test) | Elasticsearch 实验 | Docker Compose 部署、索引创建与 CRUD 操作、配套学习笔记 |
+| [pgsql-test](./pgsql-test) | PostgreSQL 实验 | Docker Compose、Users / Conversations / Messages 建表与基础查询 |
+| [redis-test](./redis-test) | Redis 实验 | Redis 核心数据类型手册、Docker 环境及 DeepAgents + Redis 记忆集成 |
+| [rabbitmq-test](./rabbitmq-test) | RabbitMQ 消息队列 | `amqplib` 四种交换机模式（Fanout / Direct / Topic / Headers） |
+| [oss-test](./oss-test) | 对象存储上传实验 | 阿里云 OSS（`ali-oss`）、AWS S3 SDK（`@aws-sdk/client-s3`）、MinIO 上传示例 |
+
+### 7. NestJS 后端与全栈实战
+
+| 目录 | 说明 | 核心技术 / 内容 |
+| --- | --- | --- |
+| [hello-nest-langchain](./hello-nest-langchain) | NestJS + LangChain 入门 | NestJS 集成 `@langchain/openai` 与 SSE 流式响应测试页 |
+| [typeorm-pg-crud](./typeorm-pg-crud) | NestJS + TypeORM + PG | 会话/消息 CRUD 与语义检索接口 |
+| [nest-dockerfile-test](./nest-dockerfile-test) | NestJS Docker 编排 | TypeORM + MySQL 的开发/生产多阶段 `Dockerfile` 与 Compose 配置 |
+| [cron-job-tool](./cron-job-tool) | 定时任务 AI Agent | `@nestjs/schedule` + `cron` 定时任务、邮件工具、联网搜索、用户 CRUD 工具与 SSE 测试 |
+| [asr-and-tts-nest-service](./asr-and-tts-nest-service) | 语音助手后端服务 | ASR 语音识别 + LangChain AI 对话 + WebSocket TTS 语音合成双通道流式 |
+| [ai-canvas](./ai-canvas) | AI 画布服务 | DashScope 图像生成、阿里云 OSS 签名直传与图片记录管理 |
+| [agui-backend](./agui-backend) | AG-UI 后端 | NestJS + Vercel AI SDK（`ai` / `@ai-sdk/langchain`）流式对话与工具调用 |
+| [agui-frontend](./agui-frontend) | AG-UI 前端 | React 19 + Vite + Tailwind CSS + `@ai-sdk/react` + Streamdown（代码/Mermaid 渲染） |
+| [knowledge-hub-backend](./knowledge-hub-backend) | 企业级 AI 知识库后端 | NestJS 全栈知识库系统（详见下方说明） |
+| [knowledge-hub-frontend](./knowledge-hub-frontend) | 知识库前端（预留目录） | 预留前端工程目录 |
+
+#### 重点项目：`knowledge-hub-backend`
+
+面向企业知识管理与智能问答场景的后端服务，集成多套存储与检索基础设施：
+
+- **多数据库与中间件**：PostgreSQL（pgvector）、MongoDB、Redis、RabbitMQ、Elasticsearch（内置 IK 中文分词）、Neo4j（APOC）、RustFS（S3 兼容对象存储）。
+- **多格式文档解析**：支持 PDF、DOCX、PPTX、XLSX 解析并转换为 Markdown。
+- **权限与审核流**：JWT 认证、RBAC 角色/权限树、团队树管理、邮箱激活与密码重置、文档发布审核流（支持免审开关）。
+- **异步知识管线**：基于 RabbitMQ 驱动文档分块向量化（RAG）、Elasticsearch 全文建索引与 LLM 实体关系抽取（KG 知识图谱）。
+- **混合检索与流式问答**：BM25 关键词检索 + 向量检索 → RRF 融合 → Rerank 精排，结合引用溯源实现 SSE 流式智能问答。
+
+---
+
+## 环境要求与快速开始
+
+### 环境要求
+
+- **Node.js**: 22.x
+- **包管理器**: `pnpm`（多数子项目使用 `pnpm-lock.yaml`；`mineru-test` 可使用 `npm` 或 `pnpm`）
+- **Docker / Docker Compose**: 用于启动 PostgreSQL、Milvus、Elasticsearch、Redis、RabbitMQ、Neo4j 等本地依赖服务
+
+### 通用运行步骤
+
+1. 进入具体子项目目录并安装依赖：
+
 ```bash
-OPENAI_API_KEY='your-api-key'
-OPENAI_BASE_URL='https://dashscope.aliyuncs.com/compatible-mode/v1'
-OPENAI_MODEL_NAME='glm-5.2'
-```
-
-### 2. Anthropic 配置
-```bash
-ANTHROPIC_API_KEY='your-api-key'
-ANTHROPIC_BASE_URL='https://api.anthropic.com'
-ANTHROPIC_MODEL='claude-haiku-4-5-20251001'
-```
-
-## 快速开始
-
-### 安装依赖
-```bash
-cd tool-test
+cd <subproject-dir>
 pnpm install
 ```
 
-### 运行示例
+2. 按子项目中的 `.env.example` 创建 `.env` 并填入模型 API Key（如 OpenAI 兼容接口 / DashScope / Anthropic 等）：
 
-#### 1. OpenAI 简单测试
 ```bash
-node src/hello-langchain.mjs
+cp .env.example .env
 ```
 
-#### 2. Anthropic Agent 测试
+3. 若子项目包含 `docker-compose.yml`，先启动依赖容器：
+
 ```bash
-node src/mini-cursor.mjs
+docker compose up -d
 ```
 
-#### 3. MCP 集成测试
+4. 运行脚本或启动服务：
+
 ```bash
-node src/mcp-test.mjs
+# 运行独立 .mjs 示例脚本
+node src/<script-name>.mjs
+
+# 启动 NestJS 后端（以具体 package.json 为准）
+pnpm run start:dev
+
+# 启动 Vite 前端（如 agui-frontend）
+pnpm run dev
 ```
 
-#### 4. Anthropic 配置验证
-```bash
-node src/test-anthropic.mjs
-```
+> **提示**：各子项目的详细接口、环境变量与调试说明，请直接参考对应目录下的 `README.md`、`.env.example` 及 `curl*.md` 文档。
 
-## 主要特性
-
-- ✅ 支持 OpenAI 和 Anthropic 两种 LLM
-- ✅ LangChain 工具系统集成
-- ✅ Model Context Protocol (MCP) 支持
-- ✅ 本地 MCP Server 示例
-- ✅ 文件系统操作工具
-- ✅ 命令执行工具
-- ✅ 目录列表工具
-- ✅ 完整的错误处理和重试机制
-- ✅ 工具调用延时控制（避免 API 限流）
-
-## 注意事项
-
-1. **环境变量**：在 `tool-test/.env` 文件中配置 API 密钥
-2. **高德地图 API**：如果使用高德地图工具，需要配置 `AMAP_MAPS_API_KEY`
-3. **工具调用延迟**：脚本会在每次工具调用前等待 1 秒，以防止 API 限流
-4. **文件系统权限**：MCP 文件系统服务器仅允许访问 `D:\Chapter` 目录
-
-## 技术栈
-
-- **Runtime**: Node.js 22.x
-- **LLM Framework**: LangChain
-- **LLM Providers**: OpenAI (via Alibaba DashScope), Anthropic
-- **Protocol**: Model Context Protocol (MCP)
-- **Package Manager**: pnpm
-- **UI Framework**: React + TypeScript (TodoList 应用)
+---
 
 ## Git 提交规范
 
-使用 Conventional Commits 规范：
-- `feat`: 新功能
-- `fix`: 修复 bug
-- `docs`: 文档变更
-- `style`: 代码格式
+采用 [Conventional Commits](https://www.conventionalcommits.org/) 规范：
+
+- `feat`: 新功能或新增学习示例
+- `fix`: 修复缺陷
+- `docs`: 文档与示例配置更新
 - `refactor`: 代码重构
-- `perf`: 性能优化
-- `test`: 测试相关
-- `chore`: 其他变更
+- `test`: 测试用例
+- `chore`: 构建、依赖或杂项变更
 
 ## 许可证
 
