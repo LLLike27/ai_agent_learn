@@ -2,7 +2,7 @@ import { createHash } from 'crypto';
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { RecursiveCharacterTextSplitter } from '@langchain/textsplitters';
-import { DocumentChunk } from './types/pipeline.types.js';
+import { DocumentChunk } from './types/pipeline.types';
 
 /**
  * 文档分块服务（基于 LangChain RecursiveCharacterTextSplitter / markdown）
@@ -75,6 +75,7 @@ export class ChunkingService {
     categoryId?: string | null;
     authorId?: string | null;
     teamId?: string | null;
+    isPublic?: boolean;
     docStatus?: number | null;
     publishTime?: string | null;
   }): Promise<DocumentChunk[]> {
@@ -117,6 +118,7 @@ export class ChunkingService {
         categoryId: params.categoryId,
         authorId: params.authorId,
         teamId: params.teamId,
+        isPublic: params.isPublic,
         docStatus: params.docStatus,
         publishTime: params.publishTime,
       });

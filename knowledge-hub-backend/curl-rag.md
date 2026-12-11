@@ -13,9 +13,9 @@
 免审后 `POST /documents` 带 `"status": 1` 会直接发布并投 MQ。索引是异步的，发完等十几秒再搜。
 
 ```bash
-$BASE='http://localhost:3000'
-$TOKEN=$(curl -s -X POST "$BASE/auth/login" `
-  -H 'Content-Type: application/json' `
+export BASE=http://localhost:3000
+TOKEN=$(curl -s -X POST "$BASE/auth/login" \
+  -H 'Content-Type: application/json' \
   -d '{"username":"user","password":"123456"}' | jq -r '.accessToken')
 ```
 
@@ -27,28 +27,28 @@ $TOKEN=$(curl -s -X POST "$BASE/auth/login" `
 
 ```bash
 # ① 生产灰度发布
-curl -s -X POST "$BASE/documents" `
-  -H "Authorization: Bearer $TOKEN" `
-  -H 'Content-Type: application/json' `
-  -d '@./test-files/rag-canary.json' | jq '{id, title, status}'
+curl -s -X POST "$BASE/documents" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d @./test-files/rag-canary.json | jq '{id, title, status}'
 
 # ② 新员工入职
-curl -s -X POST "$BASE/documents" `
-  -H "Authorization: Bearer $TOKEN" `
-  -H 'Content-Type: application/json' `
-  -d '@./test-files/rag-onboarding.json' | jq '{id, title, status}'
+curl -s -X POST "$BASE/documents" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d @./test-files/rag-onboarding.json | jq '{id, title, status}'
 
 # ③ 故障应急与值班
-curl -s -X POST "$BASE/documents" `
-  -H "Authorization: Bearer $TOKEN" `
-  -H 'Content-Type: application/json' `
-  -d '@./test-files/rag-incident.json' | jq '{id, title, status}'
+curl -s -X POST "$BASE/documents" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d @./test-files/rag-incident.json | jq '{id, title, status}'
 
 # ④ 知识库可见性
-curl -s -X POST "$BASE/documents" `
-  -H "Authorization: Bearer $TOKEN" `
-  -H 'Content-Type: application/json' `
-  -d '@./test-files/rag-visibility.json' | jq '{id, title, status}'
+curl -s -X POST "$BASE/documents" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d @./test-files/rag-visibility.json | jq '{id, title, status}'
 ```
 
 期望每篇 `status=1`。若报「开启审核时请先创建草稿」，说明免审开关没生效，检查 `.env` 并重启。
@@ -67,28 +67,32 @@ sleep 20
 
 ```bash
 # 应对上「生产灰度发布…」；换说法里没有「灰度发布」四字
-curl -s -X POST "$BASE/rag/search" `
-  -H "Authorization: Bearer $TOKEN" `
-  -H 'Content-Type: application/json' `
-  -d '{"query":"上线前如何做金丝雀或小流量验证？","topK":8}' | jq
+curl -s -X POST "$BASE/rag/search" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{"query":"上线前如何做金丝雀或小流量验证？","topK":8}' \
+  | jq
 
 # 应对上「新员工入职指南」
-curl -s -X POST "$BASE/rag/search" `
-  -H "Authorization: Bearer $TOKEN" `
-  -H 'Content-Type: application/json' `
-  -d '{"query":"新员工第一周要装什么、VPN 连不上找谁","topK":8}' | jq 
+curl -s -X POST "$BASE/rag/search" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{"query":"新员工第一周要装什么、VPN 连不上找谁","topK":8}' \
+  | jq 
 
 # 应对上「故障应急与值班」；指挥应是王芳，不是发布窗口的李明
-curl -s -X POST "$BASE/rag/search" `
-  -H "Authorization: Bearer $TOKEN" `
-  -H 'Content-Type: application/json' `
-  -d '{"query":"P0 故障谁指挥、要不要先回滚","topK":8}' | jq 
+curl -s -X POST "$BASE/rag/search" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{"query":"P0 故障谁指挥、要不要先回滚","topK":8}' \
+  | jq 
 
 # 跨文档：灰度职责 vs 故障指挥，topK 里应出现至少两篇 title
-curl -s -X POST "$BASE/rag/search" `
-  -H "Authorization: Bearer $TOKEN" `
-  -H 'Content-Type: application/json' `
-  -d '{"query":"生产出故障是找李明还是找值班经理？","topK":8}' | jq 
+curl -s -X POST "$BASE/rag/search" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{"query":"生产出故障是找李明还是找值班经理？","topK":8}' \
+  | jq 
 ```
 
 ---
@@ -96,15 +100,17 @@ curl -s -X POST "$BASE/rag/search" `
 ## 3. `POST /ai/chat`（召回后再生成）
 
 ```bash
-curl -s -X POST "$BASE/ai/chat" `
-  -H "Authorization: Bearer $TOKEN" `
-  -H 'Content-Type: application/json' `
-  -d '{"content":"上线前如何做金丝雀或小流量验证？","topK":5}' | jq
+curl -s -X POST "$BASE/ai/chat" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{"content":"上线前如何做金丝雀或小流量验证？","topK":5}' \
+  | jq
 
-curl -s -X POST "$BASE/ai/chat" `
-  -H "Authorization: Bearer $TOKEN" `
-  -H 'Content-Type: application/json' `
-  -d '{"content":"P0 故障谁指挥？和日常发布的李明是不是同一人？","topK":5}' | jq
+curl -s -X POST "$BASE/ai/chat" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{"content":"P0 故障谁指挥？和日常发布的李明是不是同一人？","topK":5}' \
+  | jq
 
 期望：回答能区分「发布放行李明」和「故障指挥王芳」；`sources` 里出现不止一个 `documentTitle`。
 

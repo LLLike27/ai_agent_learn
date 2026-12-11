@@ -1,8 +1,8 @@
 import { Global, Module } from '@nestjs/common';
-import { PipelineModule } from '../pipeline/pipeline.module.js';
-import { DocumentPipelineConsumer } from './document-pipeline.consumer.js';
-import { DocumentPipelinePublisher } from './document-pipeline.publisher.js';
-import { RabbitMqService } from './rabbitmq.service.js';
+import { PipelineModule } from '../pipeline/pipeline.module';
+import { DocumentPipelineConsumer } from './document-pipeline.consumer';
+import { DocumentPipelinePublisher } from './document-pipeline.publisher';
+import { RabbitMqService } from './rabbitmq.service';
 
 @Global()
 @Module({

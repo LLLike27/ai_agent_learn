@@ -1,4 +1,4 @@
-# 用户鉴权测试 curl（Windows PowerShell）
+# 用户鉴权测试 curl
 
 默认 **注册后立即可登录**（`REQUIRE_EMAIL_VERIFICATION=false`）。设为 `true` 时需邮箱激活。文档接口默认需 JWT；审核接口需 `ROLE_REVIEWER` 或 `ROLE_ADMIN`。
 
@@ -10,44 +10,44 @@
 | reviewer | 123456 | 审核员 |
 | user | 123456 | 普通用户 |
 
-> 全新库：删除 Postgres 数据卷后执行 `docker compose up -d`，`init.sql` 会自动建表并插入上述账号。
+> 全新库：删除 Postgres 数据卷后 `docker compose up -d`，`init.sql` 会自动建表并插入上述账号。
 
-```powershell
-$BASE = 'http://localhost:3000'
+```bash
+export BASE=http://localhost:3000
 ```
 
 ---
 
 ## 1. 登录
 
-```powershell
-curl.exe -s -X POST "$BASE/auth/login" `
-  -H 'Content-Type: application/json' `
+```bash
+curl -s -X POST "$BASE/auth/login" \
+  -H 'Content-Type: application/json' \
   -d '{"username":"user","password":"123456"}' | jq
 ```
 
-```powershell
-$TOKEN = '替换成 accessToken'
+```bash
+TOKEN='替换成 accessToken'
 ```
 
 审核员登录（用于 approve/reject）：
 
-```powershell
-curl.exe -s -X POST "$BASE/auth/login" `
-  -H 'Content-Type: application/json' `
+```bash
+curl -s -X POST "$BASE/auth/login" \
+  -H 'Content-Type: application/json' \
   -d '{"username":"reviewer","password":"123456"}' | jq '{accessToken, userInfo}'
 ```
 
-```powershell
-$REVIEWER_TOKEN = '替换成 reviewer 的 accessToken'
+```bash
+REVIEWER_TOKEN='替换成 reviewer 的 accessToken'
 ```
 
 ---
 
 ## 2. 当前用户
 
-```powershell
-curl.exe -s "$BASE/auth/me" `
+```bash
+curl -s "$BASE/auth/me" \
   -H "Authorization: Bearer $TOKEN" | jq
 ```
 
@@ -55,14 +55,14 @@ curl.exe -s "$BASE/auth/me" `
 
 ## 3. 注册（默认 ROLE_USER）
 
-```powershell
-curl.exe -s -X POST "$BASE/auth/register" `
-  -H 'Content-Type: application/json' `
+```bash
+curl -s -X POST "$BASE/auth/register" \
+  -H 'Content-Type: application/json' \
   -d '{
-    "username": "LLLike27",
+    "username": "zhangsan",
     "password": "123456",
-    "email": "lushuaizong@gmail.com",
-    "realName": "LLLike27"
+    "email": "lingxiao_guang@foxmail.com",
+    "realName": "张三"
   }' | jq
 ```
 
@@ -74,10 +74,10 @@ curl.exe -s -X POST "$BASE/auth/register" `
 
 注册成功后会向邮箱发送激活链接，token 存 Redis（24 小时有效）。
 
-```powershell
-$ACTIVATION_TOKEN = '替换成邮件中的 token'
+```bash
+ACTIVATION_TOKEN='替换成邮件中的 token'
 
-curl.exe -s "$BASE/auth/verify-email?token=$ACTIVATION_TOKEN" | jq
+curl -s "$BASE/auth/verify-email?token=$ACTIVATION_TOKEN" | jq
 ```
 
 ---
@@ -86,15 +86,15 @@ curl.exe -s "$BASE/auth/verify-email?token=$ACTIVATION_TOKEN" | jq
 
 需配置 `MAIL_*` 与 `REDIS_*`（见 `.env.example`）。
 
-```powershell
+```bash
 # 1. 发送验证码
-curl.exe -s -X POST "$BASE/auth/password/reset/send-code" `
-  -H 'Content-Type: application/json' `
+curl -s -X POST "$BASE/auth/password/reset/send-code" \
+  -H 'Content-Type: application/json' \
   -d '{"email":"lingxiao_guang@foxmail.com"}' | jq
 
 # 2. 重置密码（邮箱 + 验证码 + 新密码）
-curl.exe -s -X POST "$BASE/auth/password/reset" `
-  -H 'Content-Type: application/json' `
+curl -s -X POST "$BASE/auth/password/reset" \
+  -H 'Content-Type: application/json' \
   -d '{"email":"lingxiao_guang@foxmail.com","code":"123456","newPassword":"654321"}' | jq
 ```
 
@@ -102,20 +102,20 @@ curl.exe -s -X POST "$BASE/auth/password/reset" `
 
 ## 6. 刷新 Token
 
-```powershell
-$REFRESH = '替换成 login 返回的 refreshToken'
+```bash
+REFRESH='替换成 login 返回的 refreshToken'
 
-curl.exe -s -X POST "$BASE/auth/refresh" `
-  -H 'Content-Type: application/json' `
-  -d "{`"refreshToken`":`"$REFRESH`"}" | jq '{accessToken, expiresIn}'
+curl -s -X POST "$BASE/auth/refresh" \
+  -H 'Content-Type: application/json' \
+  -d "{\"refreshToken\":\"$REFRESH\"}" | jq '{accessToken, expiresIn}'
 ```
 
 ---
 
 ## 7. 退出登录
 
-```powershell
-curl.exe -s -X POST "$BASE/auth/logout" `
+```bash
+curl -s -X POST "$BASE/auth/logout" \
   -H "Authorization: Bearer $TOKEN" | jq
 ```
 
@@ -125,8 +125,8 @@ curl.exe -s -X POST "$BASE/auth/logout" `
 
 ## 8. 审核员 ID 列表
 
-```powershell
-curl.exe -s "$BASE/auth/reviewer-ids" `
+```bash
+curl -s "$BASE/auth/reviewer-ids" \
   -H "Authorization: Bearer $REVIEWER_TOKEN" | jq
 ```
 
@@ -136,21 +136,21 @@ curl.exe -s "$BASE/auth/reviewer-ids" `
 
 上传 PDF 创建草稿（普通用户）：
 
-```powershell
-curl.exe -s -X POST "$BASE/documents/upload/parse" `
-  -H "Authorization: Bearer $TOKEN" `
-  -F 'file=@./test-files/02-production-release-sop.pdf' `
+```bash
+curl -s -X POST "$BASE/documents/upload/parse" \
+  -H "Authorization: Bearer $TOKEN" \
+  -F 'file=@./test-files/02-production-release-sop.pdf' \
   -F 'tags=审核流测试,SOP' | jq
 ```
 
 审核通过（需 reviewer/admin token）：
 
-```powershell
-$TASK_ID = '替换成待审任务 id'
+```bash
+TASK_ID='替换成待审任务 id'
 
-curl.exe -s -X POST "$BASE/documents/reviews/tasks/$TASK_ID/approve" `
-  -H "Authorization: Bearer $REVIEWER_TOKEN" `
-  -H 'Content-Type: application/json' `
+curl -s -X POST "$BASE/documents/reviews/tasks/${TASK_ID}/approve" \
+  -H "Authorization: Bearer $REVIEWER_TOKEN" \
+  -H 'Content-Type: application/json' \
   -d '{"reviewComment":"内容符合规范，准予发布"}' | jq '{id, status, publishTime}'
 ```
 

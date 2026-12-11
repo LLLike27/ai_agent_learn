@@ -5,11 +5,11 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
-import { nextSnowflakeId } from '../common/snowflake-id.js';
-import { TeamEntity } from './entities/team.entity.js';
-import { TeamMemberEntity } from './entities/team-member.entity.js';
-import { UserEntity } from '../user/entities/user.entity.js';
-import { CreateTeamDto, QueryTeamDto, UpdateTeamDto } from './dto/team.dto.js';
+import { nextSnowflakeId } from '../common/snowflake-id';
+import { TeamEntity } from './entities/team.entity';
+import { TeamMemberEntity } from './entities/team-member.entity';
+import { UserEntity } from '../user/entities/user.entity';
+import { CreateTeamDto, QueryTeamDto, UpdateTeamDto } from './dto/team.dto';
 
 @Injectable()
 export class TeamService {
@@ -21,6 +21,48 @@ export class TeamService {
     @InjectRepository(UserEntity)
     private readonly userRepo: Repository<UserEntity>,
   ) {}
+
+  /**
+   * 当前用户可访问的团队 ID（供 AuthUser.teamIds / 文档可见性使用）。
+   * 来源：成员表身份 ∪ 担任负责人；已软删团队不计入。
+   */
+  async listAccessibleTeamIds(userId: string): Promise<string[]> {
+    // 成员表；负责人可能不在成员表，需单独查 kh_team.leader_id
+    const [memberRows, led] = await Promise.all([
+      this.memberRepo
+        .createQueryBuilder('m')
+        .select('m.team_id', 'teamId')
+        .where('m.user_id = :userId', { userId })
+        .getRawMany<{ teamId: string | number }>(),
+      this.teamRepo.find({
+        where: { leaderId: userId, deleted: false },
+        select: ['id'],
+      }),
+    ]);
+    // bigint 可能是 string | number，统一成字符串再去重，避免同一团队出现两次
+    const ids = [
+      ...new Set([
+        ...memberRows.map((row) => String(row.teamId)),
+        ...led.map((row) => String(row.id)),
+      ]),
+    ];
+    if (!ids.length) return [];
+    // 成员记录可能仍指向已软删团队，再按 kh_team.deleted = false 过滤
+    const teams = await this.teamRepo.find({
+      where: { id: In(ids), deleted: false },
+      select: ['id', 'teamName'],
+    });
+    return teams.map((row) => String(row.id));
+  }
+
+  async listMine(userId: string): Promise<TeamEntity[]> {
+    const ids = await this.listAccessibleTeamIds(userId);
+    if (!ids.length) return [];
+    return this.teamRepo.find({
+      where: { id: In(ids), deleted: false },
+      order: { sort: 'ASC', createdAt: 'ASC' },
+    });
+  }
 
   async create(dto: CreateTeamDto) {
     const team = this.teamRepo.create({
@@ -41,7 +83,7 @@ export class TeamService {
     if (dto.teamName !== undefined) team.teamName = dto.teamName;
     if (dto.teamCode !== undefined) team.teamCode = dto.teamCode;
     if (dto.description !== undefined) team.description = dto.description;
-    if (dto.leaderId !== undefined) team.leaderId = dto.leaderId;
+    if (dto.leaderId !== undefined) team.leaderId = dto.leaderId || null;
     if (dto.parentId !== undefined) {
       if (dto.parentId === id) {
         throw new BadRequestException('父团队不能是自己');
@@ -89,7 +131,53 @@ export class TeamService {
       .skip((page - 1) * pageSize)
       .take(pageSize);
     const [items, total] = await qb.getManyAndCount();
-    return { items, total, page, pageSize };
+    if (!items.length) {
+      return { items, total, page, pageSize };
+    }
+    const teamIds = items.map((t) => t.id);
+    const countRows = await this.memberRepo
+      .createQueryBuilder('m')
+      .innerJoin(UserEntity, 'u', 'u.id = m.user_id')
+      .where('m.team_id IN (:...teamIds)', { teamIds })
+      .andWhere('u.deleted = false')
+      .select('m.team_id', 'teamId')
+      .addSelect('COUNT(*)', 'cnt')
+      .groupBy('m.team_id')
+      .getRawMany<{ teamId: string | number; cnt: string | number }>();
+    const countMap = new Map(
+      countRows.map((r) => [String(r.teamId), Number(r.cnt)]),
+    );
+
+    const leaderIds = [
+      ...new Set(
+        items.map((t) => t.leaderId).filter((id): id is string => Boolean(id)),
+      ),
+    ];
+    const leaders = leaderIds.length
+      ? await this.userRepo.find({
+          where: { id: In(leaderIds), deleted: false },
+          select: ['id', 'username', 'realName'],
+        })
+      : [];
+    const leaderMap = new Map(
+      leaders.map((u) => [
+        String(u.id),
+        u.realName ? `${u.realName}（${u.username}）` : u.username,
+      ]),
+    );
+
+    return {
+      items: items.map((t) => ({
+        ...t,
+        memberCount: countMap.get(String(t.id)) ?? 0,
+        leaderName: t.leaderId
+          ? (leaderMap.get(String(t.leaderId)) ?? null)
+          : null,
+      })),
+      total,
+      page,
+      pageSize,
+    };
   }
 
   async getTree(rootOnly = false) {
@@ -139,8 +227,12 @@ export class TeamService {
   }
 
   async removeMembers(teamId: string, userIds: string[]) {
-    await this.findByIdOrThrow(teamId);
+    const team = await this.findByIdOrThrow(teamId);
     await this.memberRepo.delete({ teamId, userId: In(userIds) });
+    if (team.leaderId && userIds.includes(String(team.leaderId))) {
+      team.leaderId = null;
+      await this.teamRepo.save(team);
+    }
     return true;
   }
 

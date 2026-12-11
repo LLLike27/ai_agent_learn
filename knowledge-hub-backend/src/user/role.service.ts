@@ -6,10 +6,10 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { nextSnowflakeId } from '../common/snowflake-id.js';
-import { RoleEntity } from './entities/role.entity.js';
-import { UserRoleEntity } from './entities/user-role.entity.js';
-import { CreateRoleDto, UpdateRoleDto } from './dto/extra.dto.js';
+import { nextSnowflakeId } from '../common/snowflake-id';
+import { RoleEntity } from './entities/role.entity';
+import { UserRoleEntity } from './entities/user-role.entity';
+import { CreateRoleDto, UpdateRoleDto } from './dto/extra.dto';
 
 @Injectable()
 export class RoleService {

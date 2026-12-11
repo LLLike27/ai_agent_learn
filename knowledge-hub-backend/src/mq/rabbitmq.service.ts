@@ -23,10 +23,18 @@ import {
   SEARCH_INDEX_QUEUE,
   SEARCH_RK_DELETE,
   SEARCH_RK_INDEX,
-} from './mq.constants.js';
+} from './mq.constants';
 
 export type MessageHandler = (msg: ConsumeMessage) => Promise<void> | void;
 
+/**
+ * RabbitMQ 连接与拓扑管理服务
+ *
+ * 职责：
+ * 1. 应用启动时建立 AMQP 连接与带确认机制的 ConfirmChannel
+ * 2. 声明 RAG / Search / KG 三套持久化的 Topic Exchange 与 Queue 绑定
+ * 3. 在连接就绪（含断线重连）时统一挂载已注册的消费者，并处理 ack / nack
+ */
 @Injectable()
 export class RabbitMqService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(RabbitMqService.name);
@@ -78,6 +86,7 @@ export class RabbitMqService implements OnModuleInit, OnModuleDestroy {
       ),
     );
 
+    // 创建自动重连的 ConfirmChannel：每次连上或重连都会重新执行 setup 声明拓扑并绑定消费者
     this.channel = this.connection.createChannel({
       json: true,
       setup: async (ch: ConfirmChannel) => {
@@ -122,7 +131,7 @@ export class RabbitMqService implements OnModuleInit, OnModuleDestroy {
       typeof error === 'object' &&
       error &&
       'message' in error &&
-      typeof (error as { message: unknown }).message === 'string'
+      typeof error.message === 'string'
     ) {
       return (error as { message: string }).message;
     }
@@ -139,6 +148,7 @@ export class RabbitMqService implements OnModuleInit, OnModuleDestroy {
     this.handlers.set(queue, handler);
   }
 
+  /** 发送持久化 JSON 消息到指定交换机和路由键 */
   async publish(
     exchange: string,
     routingKey: string,
@@ -166,6 +176,7 @@ export class RabbitMqService implements OnModuleInit, OnModuleDestroy {
     }
   }
 
+  /** 声明并绑定三条异步管线的 Exchange 与 Queue（全部持久化） */
   private async assertTopology(ch: ConfirmChannel) {
     await ch.assertExchange(RAG_REINDEX_EXCHANGE, 'topic', { durable: true });
     await ch.assertQueue(RAG_REINDEX_QUEUE, { durable: true });
@@ -193,6 +204,7 @@ export class RabbitMqService implements OnModuleInit, OnModuleDestroy {
     this.logger.log('RabbitMQ 拓扑已声明（RAG + Search + KG）');
   }
 
+  /** 为每个已注册队列绑定消费者：处理成功 ack，异常则 nack 且不重回原队列（防毒消息死循环） */
   private async bindConsumers(ch: ConfirmChannel) {
     for (const [queue, handler] of this.handlers.entries()) {
       await ch.consume(queue, async (msg) => {

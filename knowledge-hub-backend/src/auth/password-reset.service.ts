@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { RedisService } from '../redis/redis.service.js';
+import { RedisService } from '../redis/redis.service';
 
 const RESET_CODE_PREFIX = 'password:reset:code:';
 export const RESET_CODE_TTL_SECONDS = 10 * 60;

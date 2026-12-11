@@ -1,10 +1,10 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { TeamEntity } from './entities/team.entity.js';
-import { TeamMemberEntity } from './entities/team-member.entity.js';
-import { UserEntity } from '../user/entities/user.entity.js';
-import { TeamService } from './team.service.js';
-import { TeamController } from './team.controller.js';
+import { TeamEntity } from './entities/team.entity';
+import { TeamMemberEntity } from './entities/team-member.entity';
+import { UserEntity } from '../user/entities/user.entity';
+import { TeamService } from './team.service';
+import { TeamController } from './team.controller';
 
 @Module({
   imports: [

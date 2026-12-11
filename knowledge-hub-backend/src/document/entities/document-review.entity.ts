@@ -1,5 +1,5 @@
 import { Column, CreateDateColumn, Entity, PrimaryColumn } from 'typeorm';
-import { bigintTransformer } from '../../common/transformers/bigint.transformer.js';
+import { bigintTransformer } from '../../common/transformers/bigint.transformer';
 
 /** 审核结果：1 通过，2 驳回 */
 export enum ReviewResult {

@@ -46,9 +46,9 @@ export class EmbeddingService {
 
     const baseUrl = config.get(
       'EMBEDDING_BASE_URL',
-      'https://ws-b94dya4ch5k31mkj.cn-beijing.maas.aliyuncs.com/compatible-mode/v1',
+      'https://dashscope.aliyuncs.com/compatible-mode/v1',
     );
-    const model = config.get('EMBEDDING_MODEL', 'qwen3.7-text-embedding');
+    const model = config.get('EMBEDDING_MODEL', 'text-embedding-v3');
 
     this.embeddings = new OpenAIEmbeddings({
       apiKey,

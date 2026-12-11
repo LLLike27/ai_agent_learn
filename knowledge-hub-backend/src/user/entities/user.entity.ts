@@ -5,7 +5,7 @@ import {
   PrimaryColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { bigintTransformer } from '../../common/transformers/bigint.transformer.js';
+import { bigintTransformer } from '../../common/transformers/bigint.transformer';
 
 /** 用户（PostgreSQL kh_user） */
 @Entity('kh_user')

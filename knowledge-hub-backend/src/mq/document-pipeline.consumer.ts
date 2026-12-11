@@ -1,17 +1,17 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConsumeMessage } from 'amqplib';
-import { PipelineOrchestrator } from '../pipeline/pipeline.orchestrator.js';
+import { PipelineOrchestrator } from '../pipeline/pipeline.orchestrator';
 import {
   KG_GRAPH_QUEUE,
   RAG_REINDEX_QUEUE,
   SEARCH_INDEX_QUEUE,
-} from './mq.constants.js';
+} from './mq.constants';
 import {
   KgBuildMessage,
   ReindexMessage,
   SearchIndexMessage,
-} from './messages/pipeline.messages.js';
-import { RabbitMqService } from './rabbitmq.service.js';
+} from './messages/pipeline.messages';
+import { RabbitMqService } from './rabbitmq.service';
 
 /**
  * 文档发布后管线的 MQ 消费者

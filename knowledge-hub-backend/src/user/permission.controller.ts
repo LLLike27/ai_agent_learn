@@ -8,17 +8,15 @@ import {
   Put,
   Query,
 } from '@nestjs/common';
-import { PermissionService } from './permission.service.js';
+import { PermissionService } from './permission.service';
 import {
-  AssignPermissionIdsDto,
   CreatePermissionDto,
   QueryPermissionDto,
   UpdatePermissionDto,
-} from './dto/permission.dto.js';
-import { RequirePermission } from '../auth/decorators/require-permission.decorator.js';
-import { Roles } from '../auth/decorators/roles.decorator.js';
-import { RoleCode } from '../common/constants/roles.js';
-import { SnowflakeIdPipe } from '../common/pipes/snowflake-id.pipe.js';
+} from './dto/permission.dto';
+import { RequirePermission } from '../auth/decorators/require-permission.decorator';
+import { Roles } from '../auth/decorators/roles.decorator';
+import { RoleCode } from '../common/constants/roles';
 
 @Controller('permissions')
 @Roles(RoleCode.ADMIN)
@@ -45,13 +43,13 @@ export class PermissionController {
 
   @Get(':id/children')
   @RequirePermission('system:permission')
-  async children(@Param('id', SnowflakeIdPipe) id: string) {
+  async children(@Param('id') id: string) {
     return this.permissionService.getChildren(id);
   }
 
   @Get(':id')
   @RequirePermission('system:permission')
-  async getById(@Param('id', SnowflakeIdPipe) id: string) {
+  async getById(@Param('id') id: string) {
     return this.permissionService.getById(id);
   }
 
@@ -63,13 +61,13 @@ export class PermissionController {
 
   @Put(':id')
   @RequirePermission('system:permission:edit')
-  async update(@Param('id', SnowflakeIdPipe) id: string, @Body() dto: UpdatePermissionDto) {
+  async update(@Param('id') id: string, @Body() dto: UpdatePermissionDto) {
     return this.permissionService.update(id, dto);
   }
 
   @Delete(':id')
   @RequirePermission('system:permission:delete')
-  async delete(@Param('id', SnowflakeIdPipe) id: string) {
+  async delete(@Param('id') id: string) {
     await this.permissionService.delete(id);
     return { message: '删除成功' };
   }

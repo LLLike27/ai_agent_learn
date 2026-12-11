@@ -10,22 +10,22 @@ import {
   Res,
 } from '@nestjs/common';
 import type { Response } from 'express';
-import { AiChatService } from './ai-chat.service.js';
-import { AiStreamService } from './ai-stream.service.js';
-import { HybridRetrievalService } from './hybrid-retrieval.service.js';
-import { ChatSessionService } from './chat-session.service.js';
-import { ChatDto } from './dto/chat.dto.js';
-import { ChatStreamDto } from './dto/chat-stream.dto.js';
-import { RagSearchDto } from './dto/rag-search.dto.js';
+import { AiChatService } from './ai-chat.service';
+import { AiStreamService } from './ai-stream.service';
+import { HybridRetrievalService } from './hybrid-retrieval.service';
+import { ChatSessionService } from './chat-session.service';
+import { ChatDto } from './dto/chat.dto';
+import { ChatStreamDto } from './dto/chat-stream.dto';
+import { RagSearchDto } from './dto/rag-search.dto';
 import {
   CreateSessionDto,
   QuerySessionDto,
   UpdateSessionDto,
-} from './dto/session.dto.js';
-import { RequirePermission } from '../auth/decorators/require-permission.decorator.js';
-import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
-import { PermissionCode } from '../common/constants/permissions.js';
-import type { AuthUser } from '../auth/auth-user.interface.js';
+} from './dto/session.dto';
+import { RequirePermission } from '../auth/decorators/require-permission.decorator';
+import { CurrentUser } from '../auth/decorators/current-user.decorator';
+import { PermissionCode } from '../common/constants/permissions';
+import type { AuthUser } from '../auth/auth-user.interface';
 
 @Controller()
 export class AiController {
@@ -42,18 +42,21 @@ export class AiController {
    */
   @Post('rag/search')
   @RequirePermission(PermissionCode.search)
-  search(@Body() dto: RagSearchDto) {
-    return this.retrieval.retrieve(dto.query.trim(), dto.topK ?? 5);
+  search(@Body() dto: RagSearchDto, @CurrentUser() user: AuthUser) {
+    return this.retrieval.retrieve(dto.query.trim(), dto.topK ?? 5, user);
   }
 
-  /** RAG 对话：混合检索后再作答；写入本人会话 */
+  /** RAG 对话：Agentic RAG（评估切题，不足则改写再查；kb_then_web 时再联网） */
   @Post('ai/chat')
   @RequirePermission(PermissionCode.search)
   chat(@Body() dto: ChatDto, @CurrentUser() user: AuthUser) {
     return this.aiChat.chat(dto.content, dto.topK ?? 5, user, dto.sessionId);
   }
 
-  /** LangChain Agent 流式作答，经 @ai-sdk/langchain 转成 UI Message Stream */
+  /**
+   * Agentic RAG 流式作答。
+   * Agent 循环：retrieve_knowledge → 评估 → rewrite_query → 再检索；仍不足才 web_search。
+   */
   @Post('ai/chat/stream')
   @RequirePermission(PermissionCode.search)
   streamChat(

@@ -1,6 +1,6 @@
 import JSZip from 'jszip';
 import { parseOffice } from 'officeparser';
-import { cleanMarkdown, toMarkdownTable } from '../utils/markdown.util.js';
+import { cleanMarkdown, toMarkdownTable } from '../utils/markdown.util';
 
 /**
  * 将 PPTX 解析为 Markdown。

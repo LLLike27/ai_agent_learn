@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { randomUUID } from 'crypto';
-import { DocumentEntity } from '../document/entities/document.entity.js';
+import { DocumentEntity } from '../document/entities/document.entity';
 import {
   KG_GRAPH_EXCHANGE,
   KG_RK_BUILD_BY_IDS,
@@ -11,13 +11,13 @@ import {
   SEARCH_INDEX_EXCHANGE,
   SEARCH_RK_DELETE,
   SEARCH_RK_INDEX,
-} from './mq.constants.js';
+} from './mq.constants';
 import {
   KgBuildMessage,
   ReindexMessage,
   SearchIndexMessage,
-} from './messages/pipeline.messages.js';
-import { RabbitMqService } from './rabbitmq.service.js';
+} from './messages/pipeline.messages';
+import { RabbitMqService } from './rabbitmq.service';
 
 /**
  * 文档发布后的知识管线「生产者」

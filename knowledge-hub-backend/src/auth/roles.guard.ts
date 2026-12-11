@@ -5,10 +5,10 @@ import {
   Injectable,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { AuthUser } from './auth-user.interface.js';
-import { ROLES_KEY } from './decorators/roles.decorator.js';
-import { IS_PUBLIC_KEY } from './decorators/public.decorator.js';
-import { RoleCodeValue } from '../common/constants/roles.js';
+import { AuthUser } from './auth-user.interface';
+import { ROLES_KEY } from './decorators/roles.decorator';
+import { IS_PUBLIC_KEY } from './decorators/public.decorator';
+import { RoleCodeValue } from '../common/constants/roles';
 
 /**
  * 角色守卫
@@ -17,7 +17,6 @@ import { RoleCodeValue } from '../common/constants/roles.js';
  *
  * <p>规则：</p>
  * <ul>
- *   <li>接口标 {@link Public} → 直接放行（跳过角色校验，与 JwtAuthGuard 保持一致）</li>
  *   <li>接口未标 {@link Roles} → 放行（仅要求已登录）</li>
  *   <li>接口标了 {@code @Roles('ROLE_REVIEWER', ...)} → request.user.roles 须命中其一</li>
  *   <li>不满足 → 403 权限不足</li>
@@ -34,9 +33,7 @@ export class RolesGuard implements CanActivate {
       context.getHandler(),
       context.getClass(),
     ]);
-    if (isPublic) {
-      return true;
-    }
+    if (isPublic) return true;
 
     const requiredRoles = this.reflector.getAllAndOverride<RoleCodeValue[]>(
       ROLES_KEY,

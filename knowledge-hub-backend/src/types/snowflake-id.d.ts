@@ -12,13 +12,5 @@ declare module 'snowflake-id' {
     generate(): string;
   }
 
-  /**
-   * default import 的实际形态取决于加载方式：
-   * - Node 原生 ESM 加载该 CJS 包：得到 module.exports 整体（{ default: SnowflakeId }）；
-   * - bundler 互操作（__esModule 展开）：直接得到构造函数。
-   */
-  type SnowflakeIdModule = typeof SnowflakeId & { default?: typeof SnowflakeId };
-
-  const snowflakeIdModule: SnowflakeIdModule;
-  export default snowflakeIdModule;
+  export = SnowflakeId;
 }

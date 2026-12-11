@@ -6,20 +6,20 @@ import {
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
-import { AuthUser } from './auth-user.interface.js';
-import { LoginDto, RegisterDto } from './dto/auth.dto.js';
+import { AuthUser } from './auth-user.interface';
+import { LoginDto, RegisterDto } from './dto/auth.dto';
 import {
   ResetPasswordByEmailDto,
   SendResetCodeDto,
-} from '../user/dto/extra.dto.js';
-import { UserService } from '../user/user.service.js';
-import { EmailService } from './email.service.js';
-import { EmailActivationService } from './email-activation.service.js';
+} from '../user/dto/extra.dto';
+import { UserService } from '../user/user.service';
+import { EmailService } from './email.service';
+import { EmailActivationService } from './email-activation.service';
 import {
   PasswordResetService,
   RESET_CODE_COOLDOWN_SECONDS,
   RESET_CODE_TTL_SECONDS,
-} from './password-reset.service.js';
+} from './password-reset.service';
 
 export interface LoginResult {
   accessToken: string;
@@ -103,9 +103,7 @@ export class AuthService {
     return this.buildLoginResult(user);
   }
 
-  async register(
-    dto: RegisterDto,
-  ): Promise<{
+  async register(dto: RegisterDto): Promise<{
     userId: string;
     message: string;
     emailVerificationRequired?: boolean;

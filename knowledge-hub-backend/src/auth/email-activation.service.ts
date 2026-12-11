@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { randomBytes } from 'crypto';
-import { RedisService } from '../redis/redis.service.js';
+import { RedisService } from '../redis/redis.service';
 
 const TOKEN_PREFIX = 'email:activation:token:';
 const USER_PREFIX = 'email:activation:user:';

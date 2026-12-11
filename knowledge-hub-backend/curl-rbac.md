@@ -5,13 +5,13 @@
 鉴权见 `curl-auth.md`。管理员 `admin` 拥有全部 `system:*` 权限。
 
 ```bash
-$BASE='http://localhost:3000'
+export BASE=http://localhost:3000
 
-curl -s -X POST "$BASE/auth/login" `
-  -H 'Content-Type: application/json' `
+curl -s -X POST "$BASE/auth/login" \
+  -H 'Content-Type: application/json' \
   -d '{"username":"admin","password":"123456"}' | jq -r '.accessToken'
 
-$ADMIN_TOKEN='替换成 admin accessToken'
+ADMIN_TOKEN='替换成 admin accessToken'
 ```
 
 ---
@@ -21,7 +21,7 @@ $ADMIN_TOKEN='替换成 admin accessToken'
 登录后 `userInfo` 含 `roles` 与 `permissions`：
 
 ```bash
-curl -s "$BASE/auth/me" `
+curl -s "$BASE/auth/me" \
   -H "Authorization: Bearer $ADMIN_TOKEN" | jq '{roles: .roles, permissions: .permissions}'
 ```
 
@@ -30,20 +30,20 @@ curl -s "$BASE/auth/me" `
 ## 2. 权限树
 
 ```bash
-curl -s "$BASE/permissions/tree" `
+curl -s "$BASE/permissions/tree" \
   -H "Authorization: Bearer $ADMIN_TOKEN" | jq
 
-curl -s "$BASE/permissions/list" `
+curl -s "$BASE/permissions/list" \
   -H "Authorization: Bearer $ADMIN_TOKEN" | jq
 
-curl -s "$BASE/permissions/page?page=1&pageSize=20&keyword=document" `
+curl -s "$BASE/permissions/page?page=1&pageSize=20&keyword=document" \
   -H "Authorization: Bearer $ADMIN_TOKEN" | jq
 ```
 
 ```bash
-curl -s -X POST "$BASE/permissions" `
-  -H "Authorization: Bearer $ADMIN_TOKEN" `
-  -H 'Content-Type: application/json' `
+curl -s -X POST "$BASE/permissions" \
+  -H "Authorization: Bearer $ADMIN_TOKEN" \
+  -H 'Content-Type: application/json' \
   -d '{
     "permissionName": "导出文档",
     "permissionCode": "document:export",
@@ -52,14 +52,14 @@ curl -s -X POST "$BASE/permissions" `
     "sort": 6
   }' | jq
 
-$PERM_ID='替换成返回 id'
+PERM_ID='替换成返回 id'
 
-curl -s -X PUT "$BASE/permissions/${PERM_ID}" `
-  -H "Authorization: Bearer $ADMIN_TOKEN" `
-  -H 'Content-Type: application/json' `
+curl -s -X PUT "$BASE/permissions/${PERM_ID}" \
+  -H "Authorization: Bearer $ADMIN_TOKEN" \
+  -H 'Content-Type: application/json' \
   -d '{"permissionName": "导出文档 v2"}' | jq
 
-curl -s -X DELETE "$BASE/permissions/${PERM_ID}" `
+curl -s -X DELETE "$BASE/permissions/${PERM_ID}" \
   -H "Authorization: Bearer $ADMIN_TOKEN" | jq
 ```
 
@@ -69,12 +69,12 @@ curl -s -X DELETE "$BASE/permissions/${PERM_ID}" `
 
 ```bash
 # 审核员角色 id = 2000000000000000002
-curl -s "$BASE/roles/2000000000000000002/permissions" `
+curl -s "$BASE/roles/2000000000000000002/permissions" \
   -H "Authorization: Bearer $ADMIN_TOKEN" | jq
 
-curl -s -X PUT "$BASE/roles/2000000000000000002/permissions" `
-  -H "Authorization: Bearer $ADMIN_TOKEN" `
-  -H 'Content-Type: application/json' `
+curl -s -X PUT "$BASE/roles/2000000000000000002/permissions" \
+  -H "Authorization: Bearer $ADMIN_TOKEN" \
+  -H 'Content-Type: application/json' \
   -d '{"permissionIds": ["4000000000000000011", "4000000000000000015"]}' | jq
 ```
 
@@ -83,12 +83,12 @@ curl -s -X PUT "$BASE/roles/2000000000000000002/permissions" `
 ## 4. 用户直接绑权限
 
 ```bash
-curl -s "$BASE/users/1000000000000000003/permissions" `
+curl -s "$BASE/users/1000000000000000003/permissions" \
   -H "Authorization: Bearer $ADMIN_TOKEN" | jq
 
-curl -s -X PUT "$BASE/users/1000000000000000003/permissions" `
-  -H "Authorization: Bearer $ADMIN_TOKEN" `
-  -H 'Content-Type: application/json' `
+curl -s -X PUT "$BASE/users/1000000000000000003/permissions" \
+  -H "Authorization: Bearer $ADMIN_TOKEN" \
+  -H 'Content-Type: application/json' \
   -d '{"permissionIds": ["4000000000000000012"]}' | jq
 ```
 
@@ -105,12 +105,12 @@ curl -s "$BASE/teams/tree" | jq
 管理接口需 admin + `system:team`：
 
 ```bash
-curl -s "$BASE/teams/page?page=1" `
+curl -s "$BASE/teams/page?page=1" \
   -H "Authorization: Bearer $ADMIN_TOKEN" | jq
 
-curl -s -X POST "$BASE/teams" `
-  -H "Authorization: Bearer $ADMIN_TOKEN" `
-  -H 'Content-Type: application/json' `
+curl -s -X POST "$BASE/teams" \
+  -H "Authorization: Bearer $ADMIN_TOKEN" \
+  -H 'Content-Type: application/json' \
   -d '{"teamName":"前端组","teamCode":"FE","parentId":"8000000000000000001"}' | jq
 ```
 

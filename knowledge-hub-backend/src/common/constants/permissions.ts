@@ -1,4 +1,4 @@
-import { RoleCode } from './roles.js';
+import { RoleCode } from './roles';
 
 /** 运行时校验用的权限编码 */
 export const PermissionCode = {
@@ -7,6 +7,9 @@ export const PermissionCode = {
   documentEdit: 'document:edit',
   documentDelete: 'document:delete',
   documentReview: 'document:review',
+  documentCategory: 'document:category',
+  documentCategoryQuery: 'document:category:query',
+  documentVersion: 'document:version',
   search: 'search',
 } as const;
 

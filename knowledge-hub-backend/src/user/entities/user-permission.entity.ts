@@ -1,5 +1,5 @@
 import { Column, CreateDateColumn, Entity, PrimaryColumn } from 'typeorm';
-import { bigintTransformer } from '../../common/transformers/bigint.transformer.js';
+import { bigintTransformer } from '../../common/transformers/bigint.transformer';
 
 @Entity('kh_user_permission')
 export class UserPermissionEntity {

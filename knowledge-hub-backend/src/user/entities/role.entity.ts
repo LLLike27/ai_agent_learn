@@ -1,5 +1,5 @@
 import { Column, Entity, PrimaryColumn } from 'typeorm';
-import { bigintTransformer } from '../../common/transformers/bigint.transformer.js';
+import { bigintTransformer } from '../../common/transformers/bigint.transformer';
 
 /** 角色（PostgreSQL kh_role） */
 @Entity('kh_role')

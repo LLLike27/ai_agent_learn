@@ -1,4 +1,4 @@
-import { IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
+import { IsInt, IsOptional, IsString, Max, Min, ValidateIf } from 'class-validator';
 import { Type } from 'class-transformer';
 
 export class CreateTeamDto {
@@ -14,8 +14,9 @@ export class CreateTeamDto {
   description?: string;
 
   @IsOptional()
+  @ValidateIf((_, v) => v !== null)
   @IsString()
-  leaderId?: string;
+  leaderId?: string | null;
 
   @IsOptional()
   @IsString()
@@ -46,8 +47,9 @@ export class UpdateTeamDto {
   description?: string;
 
   @IsOptional()
+  @ValidateIf((_, v) => v !== null)
   @IsString()
-  leaderId?: string;
+  leaderId?: string | null;
 
   @IsOptional()
   @IsString()

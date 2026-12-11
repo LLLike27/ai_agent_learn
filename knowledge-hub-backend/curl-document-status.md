@@ -26,21 +26,21 @@ Published ──改内容 + submit──► PendingReview（清旧索引，通�
 ## 零、登录拿 Token
 
 ```bash
-$BASE="http://localhost:3000"
+export BASE=http://localhost:3000
 
 # 普通用户：上传、提交审核
-curl -s -X POST "$BASE/auth/login" `
-  -H 'Content-Type: application/json' `
+curl -s -X POST "$BASE/auth/login" \
+  -H 'Content-Type: application/json' \
   -d '{"username":"user","password":"123456"}' | jq -r '.accessToken'
 
-$TOKEN='替换成 user 的 accessToken'
+TOKEN='替换成 user 的 accessToken'
 
 # 审核员：待办列表、approve/reject
-curl -s -X POST "$BASE/auth/login" `
-  -H 'Content-Type: application/json' `
+curl -s -X POST "$BASE/auth/login" \
+  -H 'Content-Type: application/json' \
   -d '{"username":"reviewer","password":"123456"}' | jq -r '.accessToken'
 
-$REVIEWER_TOKEN='替换成 reviewer 的 accessToken'
+REVIEWER_TOKEN='替换成 reviewer 的 accessToken'
 ```
 
 ---
@@ -52,20 +52,20 @@ $REVIEWER_TOKEN='替换成 reviewer 的 accessToken'
 依赖：RustFS（`docker compose up -d rustfs`）。`authorId`/`createBy` 由 JWT 自动填充，无需手传。
 
 ```bash
-curl -s -X POST "$BASE/documents/upload/parse" `
-  -H "Authorization: Bearer $TOKEN" `
-  -F 'file=@./test-files/02-production-release-sop.pdf' `
+curl -s -X POST "$BASE/documents/upload/parse" \
+  -H "Authorization: Bearer $TOKEN" \
+  -F 'file=@./test-files/02-production-release-sop.pdf' \
   -F 'tags=审核流测试,SOP' | jq '{documentId, title, status, fileExtension, contentLength, contentPreview}'
 ```
 
 ```bash
-$DOC_ID='替换成返回的 documentId'
+DOC_ID='替换成返回的 documentId'
 ```
 
 可选：查看解析后的完整正文
 
 ```bash
-curl -s "$BASE/documents/${DOC_ID}" `
+curl -s "$BASE/documents/${DOC_ID}" \
   -H "Authorization: Bearer $TOKEN" | jq '{id, title, status, contentLength: (.content | length)}'
 ```
 
@@ -73,45 +73,45 @@ curl -s "$BASE/documents/${DOC_ID}" `
 
 ```bash
 # PUT publish 与 POST reviews/submit 在需审核模式下效果相同
-curl -s -X PUT "$BASE/documents/${DOC_ID}/publish" `
+curl -s -X PUT "$BASE/documents/${DOC_ID}/publish" \
   -H "Authorization: Bearer $TOKEN" | jq '{id, status}'
 ```
 
 ### 3. 查看待审任务（审核员）
 
 ```bash
-curl -s "$BASE/documents/${DOC_ID}/reviews/current" `
+curl -s "$BASE/documents/${DOC_ID}/reviews/current" \
   -H "Authorization: Bearer $TOKEN" | jq
 
-curl -s "$BASE/documents/reviews/tasks?status=pending" `
+curl -s "$BASE/documents/reviews/tasks?status=pending" \
   -H "Authorization: Bearer $REVIEWER_TOKEN" | jq
 
-curl -s "$BASE/documents/reviews/tasks/pending-count" `
+curl -s "$BASE/documents/reviews/tasks/pending-count" \
   -H "Authorization: Bearer $REVIEWER_TOKEN" | jq
 ```
 
 ```bash
-$TASK_ID='替换成 reviews/current 或 tasks 列表里的 id'
+TASK_ID='替换成 reviews/current 或 tasks 列表里的 id'
 ```
 
 ### 4. 审核通过 → status=1 + 写入索引
 
 ```bash
-curl -s -X POST "$BASE/documents/reviews/tasks/${TASK_ID}/approve" `
-  -H "Authorization: Bearer $REVIEWER_TOKEN" `
-  -H 'Content-Type: application/json' `
+curl -s -X POST "$BASE/documents/reviews/tasks/${TASK_ID}/approve" \
+  -H "Authorization: Bearer $REVIEWER_TOKEN" \
+  -H 'Content-Type: application/json' \
   -d '{"reviewComment": "内容符合规范，准予发布"}' | jq '{id, status, publishTime}'
 ```
 
 ### 5. 已发布文档修改后再提审
 
 ```bash
-curl -s -X PATCH "$BASE/documents/${DOC_ID}" `
-  -H "Authorization: Bearer $TOKEN" `
-  -H 'Content-Type: application/json' `
+curl -s -X PATCH "$BASE/documents/${DOC_ID}" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: application/json' \
   -d '{"content": "# 生产发布 SOP v2\n\n已发布文档修改后需重新审核。"}' | jq '{id, status}'
 
-curl -s -X POST "$BASE/documents/${DOC_ID}/reviews/submit" `
+curl -s -X POST "$BASE/documents/${DOC_ID}/reviews/submit" \
   -H "Authorization: Bearer $TOKEN" | jq '{id, status}'
 ```
 
@@ -120,20 +120,20 @@ curl -s -X POST "$BASE/documents/${DOC_ID}/reviews/submit" `
 ### 6. 审核驳回 → status=0
 
 ```bash
-curl -s "$BASE/documents/reviews/tasks?status=pending" `
+curl -s "$BASE/documents/reviews/tasks?status=pending" \
   -H "Authorization: Bearer $REVIEWER_TOKEN" | jq '.items[0].id'
 TASK_ID='替换成待审 task id'
 
-curl -s -X POST "$BASE/documents/reviews/tasks/${TASK_ID}/reject" `
-  -H "Authorization: Bearer $REVIEWER_TOKEN" `
-  -H 'Content-Type: application/json' `
+curl -s -X POST "$BASE/documents/reviews/tasks/${TASK_ID}/reject" \
+  -H "Authorization: Bearer $REVIEWER_TOKEN" \
+  -H 'Content-Type: application/json' \
   -d '{"reviewComment": "请补充操作步骤与负责人信息"}' | jq '{id, status}'
 ```
 
 ### 7. 审核历史
 
 ```bash
-curl -s "$BASE/documents/${DOC_ID}/reviews/history" `
+curl -s "$BASE/documents/${DOC_ID}/reviews/history" \
   -H "Authorization: Bearer $TOKEN" | jq
 ```
 
@@ -143,15 +143,15 @@ curl -s "$BASE/documents/${DOC_ID}/reviews/history" `
 
 ```bash
 # 归档 → status=2，清索引
-curl -s -X PUT "$BASE/documents/${DOC_ID}/archive" `
+curl -s -X PUT "$BASE/documents/${DOC_ID}/archive" \
   -H "Authorization: Bearer $TOKEN" | jq '{id, status}'
 
 # 保存为草稿 → status=0，清索引
-curl -s -X PUT "$BASE/documents/${DOC_ID}/save-draft" `
+curl -s -X PUT "$BASE/documents/${DOC_ID}/save-draft" \
   -H "Authorization: Bearer $TOKEN" | jq '{id, status}'
 
 # 软删除（任意状态；已发布会同时清 RAG/Search/KG）
-curl -s -X DELETE "$BASE/documents/${DOC_ID}" `
+curl -s -X DELETE "$BASE/documents/${DOC_ID}" \
   -H "Authorization: Bearer $TOKEN" | jq
 ```
 
@@ -161,13 +161,13 @@ curl -s -X DELETE "$BASE/documents/${DOC_ID}" `
 
 ```bash
 # status=3 时不可编辑，期望 400
-curl -s -X PATCH "$BASE/documents/${DOC_ID}" `
-  -H "Authorization: Bearer $TOKEN" `
-  -H 'Content-Type: application/json' `
+curl -s -X PATCH "$BASE/documents/${DOC_ID}" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: application/json' \
   -d '{"title": "试图修改标题"}' | jq
 
 # 按状态筛选列表
-curl -s "$BASE/documents?status=3&page=1&pageSize=5" `
+curl -s "$BASE/documents?status=3&page=1&pageSize=5" \
   -H "Authorization: Bearer $TOKEN" | jq '.items[] | {id, title, status}'
 ```
 
@@ -178,7 +178,7 @@ curl -s "$BASE/documents?status=3&page=1&pageSize=5" `
 `.env` 设 `DOCUMENT_REQUIRE_APPROVAL=false` 并重启后，`PUT publish` 直接 → Published(1) 并投索引，无审核步骤。
 
 ```bash
-curl -s -X PUT "$BASE/documents/${DOC_ID}/publish" `
+curl -s -X PUT "$BASE/documents/${DOC_ID}/publish" \
   -H "Authorization: Bearer $TOKEN" | jq '{id, status, publishTime}'
 ```
 

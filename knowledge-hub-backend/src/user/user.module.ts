@@ -1,21 +1,23 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { UserService } from './user.service.js';
-import { RoleService } from './role.service.js';
-import { PermissionService } from './permission.service.js';
-import { UserController } from './user.controller.js';
-import { RoleController } from './role.controller.js';
-import { PermissionController } from './permission.controller.js';
-import { UserEntity } from './entities/user.entity.js';
-import { RoleEntity } from './entities/role.entity.js';
-import { UserRoleEntity } from './entities/user-role.entity.js';
-import { PermissionEntity } from './entities/permission.entity.js';
-import { RolePermissionEntity } from './entities/role-permission.entity.js';
-import { UserPermissionEntity } from './entities/user-permission.entity.js';
-import { DocumentEntity } from '../document/entities/document.entity.js';
+import { UserService } from './user.service';
+import { RoleService } from './role.service';
+import { PermissionService } from './permission.service';
+import { UserController } from './user.controller';
+import { RoleController } from './role.controller';
+import { PermissionController } from './permission.controller';
+import { UserEntity } from './entities/user.entity';
+import { RoleEntity } from './entities/role.entity';
+import { UserRoleEntity } from './entities/user-role.entity';
+import { PermissionEntity } from './entities/permission.entity';
+import { RolePermissionEntity } from './entities/role-permission.entity';
+import { UserPermissionEntity } from './entities/user-permission.entity';
+import { DocumentEntity } from '../document/entities/document.entity';
+import { TeamModule } from '../team/team.module';
 
 @Module({
   imports: [
+    TeamModule,
     TypeOrmModule.forFeature([
       UserEntity,
       RoleEntity,

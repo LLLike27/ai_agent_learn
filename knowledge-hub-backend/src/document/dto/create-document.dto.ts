@@ -1,5 +1,5 @@
 import { IsBoolean, IsEnum, IsOptional, IsString } from 'class-validator';
-import { DocumentStatus } from '../document-status.js';
+import { DocumentStatus } from '../document-status';
 
 /** 创建文档（status 见 DocumentStatus，开启审核时不允许直接 Published） */
 export class CreateDocumentDto {
@@ -26,11 +26,6 @@ export class CreateDocumentDto {
   @IsString()
   teamId?: string;
 
-  /** 作者 ID */
-  @IsOptional()
-  @IsString()
-  authorId?: string;
-
   /** 封面图 URL */
   @IsOptional()
   @IsString()
@@ -55,9 +50,4 @@ export class CreateDocumentDto {
   @IsOptional()
   @IsBoolean()
   isPublic?: boolean;
-
-  /** 创建人 ID */
-  @IsOptional()
-  @IsString()
-  createBy?: string;
 }

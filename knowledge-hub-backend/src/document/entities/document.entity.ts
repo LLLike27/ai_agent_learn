@@ -5,8 +5,8 @@ import {
   PrimaryColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { bigintTransformer } from '../../common/transformers/bigint.transformer.js';
-import { DocumentStatus } from '../document-status.js';
+import { bigintTransformer } from '../../common/transformers/bigint.transformer';
+import { DocumentStatus } from '../document-status';
 
 /** 兼容旧 import 路径：import { DocumentStatus } from './entities/document.entity' */
 export { DocumentStatus };

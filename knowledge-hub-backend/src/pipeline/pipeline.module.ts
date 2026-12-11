@@ -3,14 +3,14 @@ import { MongooseModule } from '@nestjs/mongoose';
 import {
   DocumentContent,
   DocumentContentSchema,
-} from '../document/schemas/document-content.schema.js';
-import { ChunkingService } from './chunking.service.js';
-import { EmbeddingService } from './embedding.service.js';
-import { ExtractionService } from './extraction.service.js';
-import { GraphBuildService } from './graph-build.service.js';
-import { PipelineOrchestrator } from './pipeline.orchestrator.js';
-import { VectorIndexService } from './vector-index.service.js';
-import { SearchIndexService } from './search-index.service.js';
+} from '../document/schemas/document-content.schema';
+import { ChunkingService } from './chunking.service';
+import { EmbeddingService } from './embedding.service';
+import { ExtractionService } from './extraction.service';
+import { GraphBuildService } from './graph-build.service';
+import { PipelineOrchestrator } from './pipeline.orchestrator';
+import { SearchIndexService } from './search-index.service';
+import { VectorIndexService } from './vector-index.service';
 
 @Module({
   imports: [

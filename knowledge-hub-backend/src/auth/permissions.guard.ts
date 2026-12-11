@@ -5,35 +5,22 @@ import {
   Injectable,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { AuthUser } from './auth-user.interface.js';
-import { PERMISSIONS_KEY } from './decorators/require-permission.decorator.js';
-import { IS_PUBLIC_KEY } from './decorators/public.decorator.js';
-import { RoleCode } from '../common/constants/roles.js';
+import { AuthUser } from './auth-user.interface';
+import { PERMISSIONS_KEY } from './decorators/require-permission.decorator';
+import { RoleCode } from '../common/constants/roles';
 
 /**
  * 权限码守卫（在 JwtAuthGuard、RolesGuard 之后执行）
  *
- * <p>规则：</p>
- * <ul>
- *   <li>接口标 {@link Public} → 直接放行（无需登录，自然无需权限码）</li>
- *   <li>未标 @RequirePermission → 放行</li>
- *   <li>ROLE_ADMIN → 放行</li>
- *   <li>否则 request.user.permissions 须命中其一</li>
- * </ul>
+ * - 未标 @RequirePermission → 放行
+ * - ROLE_ADMIN → 放行
+ * - 否则 request.user.permissions 须命中其一
  */
 @Injectable()
 export class PermissionsGuard implements CanActivate {
   constructor(private readonly reflector: Reflector) {}
 
   canActivate(context: ExecutionContext): boolean {
-    const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
-      context.getHandler(),
-      context.getClass(),
-    ]);
-    if (isPublic) {
-      return true;
-    }
-
     const required = this.reflector.getAllAndOverride<string[]>(
       PERMISSIONS_KEY,
       [context.getHandler(), context.getClass()],

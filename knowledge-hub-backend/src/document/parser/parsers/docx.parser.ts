@@ -1,7 +1,10 @@
 import mammoth from 'mammoth';
 import TurndownService from 'turndown';
-import { gfm } from 'turndown-plugin-gfm';
-import { cleanMarkdown } from '../utils/markdown.util.js';
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const { gfm } = require('turndown-plugin-gfm') as {
+  gfm: (service: TurndownService) => void;
+};
+import { cleanMarkdown } from '../utils/markdown.util';
 
 /**
  * 将 DOCX 解析为 Markdown。

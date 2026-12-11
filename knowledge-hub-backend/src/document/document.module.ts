@@ -1,28 +1,57 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
-import { TypeOrmModule } from '@nestjs/typeorm';
-import { DocumentService } from './document.service.js';
-import { DocumentReviewService } from './document-review.service.js';
-import { DocumentController } from './document.controller.js';
-import { FileParserService } from './parser/file-parser.service.js';
-import { DocumentEntity } from './entities/document.entity.js';
+import { DocumentService } from './document.service';
+import { DocumentReviewService } from './document-review.service';
+import { DocumentController } from './document.controller';
 import {
   DocumentContent,
   DocumentContentSchema,
-} from './schemas/document-content.schema.js';
+} from './schemas/document-content.schema';
+import { FileParserService } from './parser/file-parser.service';
+import { MineruParser } from './parser/mineru.parser';
+import { PipelineModule } from '../pipeline/pipeline.module';
+import { NotificationModule } from '../notification/notification.module';
+import { CategoryService } from './category.service';
+import { CategoryController } from './category.controller';
+import { DocumentSocialService } from './document-social.service';
+import { DocumentShareService } from './document-share.service';
+import { DocumentVersionService } from './document-version.service';
+import { ShareController } from './share.controller';
+import {
+  DocumentEngagementController,
+  FavoriteController,
+} from './document-engagement.controller';
 
+/**
+ * 文档模块
+ * - DocumentService：文档 CRUD + 状态流转（草稿 / 发布 / 归档 / 待审核）
+ * - DocumentReviewService：发布审核（提交 / 通过 / 驳回）
+ */
 @Module({
   imports: [
-    // 注册 Postgres 实体元数据（配合根模块 forRoot 的 autoLoadEntities）
-    TypeOrmModule.forFeature([DocumentEntity]),
-    // 注册 Mongo 模型：@InjectModel(DocumentContent.name) 的
-    // "DocumentContentModel" token 由 forFeature 提供，仅 forRoot 不够
     MongooseModule.forFeature([
       { name: DocumentContent.name, schema: DocumentContentSchema },
     ]),
+    PipelineModule,
+    NotificationModule,
   ],
-  controllers: [DocumentController],
-  providers: [DocumentService, DocumentReviewService, FileParserService],
+  controllers: [
+    DocumentController,
+    CategoryController,
+    ShareController,
+    DocumentEngagementController,
+    FavoriteController,
+  ],
+  providers: [
+    DocumentService,
+    DocumentReviewService,
+    FileParserService,
+    MineruParser,
+    CategoryService,
+    DocumentSocialService,
+    DocumentShareService,
+    DocumentVersionService,
+  ],
   exports: [DocumentService, DocumentReviewService, FileParserService],
 })
 export class DocumentModule {}

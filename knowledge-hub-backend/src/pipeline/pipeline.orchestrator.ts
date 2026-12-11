@@ -6,17 +6,17 @@ import { EntityManager } from 'typeorm';
 import {
   DocumentEntity,
   DocumentStatus,
-} from '../document/entities/document.entity.js';
+} from '../document/entities/document.entity';
 import {
   DocumentContent,
   DocumentContentDocument,
-} from '../document/schemas/document-content.schema.js';
-import { ChunkingService } from './chunking.service.js';
-import { EmbeddingService } from './embedding.service.js';
-import { GraphBuildService } from './graph-build.service.js';
-import { VectorIndexService } from './vector-index.service.js';
-import { PipelineDocument } from './types/pipeline.types.js';
-import { SearchIndexService } from './search-index.service.js';
+} from '../document/schemas/document-content.schema';
+import { ChunkingService } from './chunking.service';
+import { EmbeddingService } from './embedding.service';
+import { GraphBuildService } from './graph-build.service';
+import { SearchIndexService } from './search-index.service';
+import { VectorIndexService } from './vector-index.service';
+import { PipelineDocument } from './types/pipeline.types';
 
 /**
  * 发布后知识管线编排器
@@ -73,6 +73,26 @@ export class PipelineOrchestrator {
         this.logger.error(`RAG 索引失败：documentId=${doc.id}, ${message}`);
       }
     }
+  }
+
+  /**
+   * 已发布文档改公开/所属团队：只同步三套索引上的可见性字段，
+   * 不重跑 embedding / 抽实体。
+   */
+  async updateVisibility(doc: DocumentEntity) {
+    const vis = {
+      isPublic: doc.isPublic ?? false,
+      teamId: doc.teamId ?? null,
+      authorId: doc.authorId ?? null,
+    };
+    this.logger.log(
+      `同步可见性：documentId=${doc.id}, isPublic=${vis.isPublic}, teamId=${vis.teamId ?? '-'}`,
+    );
+    await Promise.all([
+      this.searchIndexService.updateVisibility(doc.id, vis),
+      this.vectorIndexService.updateVisibility(doc.id, vis),
+      this.graphBuildService.updateVisibility(doc.id, vis),
+    ]);
   }
 
   /**
@@ -146,6 +166,7 @@ export class PipelineOrchestrator {
       categoryId: doc.categoryId,
       authorId: doc.authorId,
       teamId: doc.teamId,
+      isPublic: doc.isPublic,
       docStatus: doc.status,
       publishTime: this.toIsoDate(doc.publishTime),
     });
@@ -221,6 +242,7 @@ export class PipelineOrchestrator {
       likeCount: doc.likeCount,
       commentCount: doc.commentCount,
       authorId: doc.authorId ?? null,
+      teamId: doc.teamId ?? null,
       publishTime: this.toIsoDate(doc.publishTime),
       createdAt: this.toIsoDate(doc.createdAt),
       updatedAt: this.toIsoDate(doc.updatedAt),

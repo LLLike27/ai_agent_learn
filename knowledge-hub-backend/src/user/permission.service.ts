@@ -6,22 +6,22 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
-import { nextSnowflakeId } from '../common/snowflake-id.js';
+import { nextSnowflakeId } from '../common/snowflake-id';
 import {
   ADMIN_OPERATION_PERMISSIONS,
   ADMIN_ROLES,
-} from '../common/constants/permissions.js';
-import { PermissionEntity } from './entities/permission.entity.js';
-import { RolePermissionEntity } from './entities/role-permission.entity.js';
-import { UserPermissionEntity } from './entities/user-permission.entity.js';
-import { UserRoleEntity } from './entities/user-role.entity.js';
-import { RoleEntity } from './entities/role.entity.js';
+} from '../common/constants/permissions';
+import { PermissionEntity } from './entities/permission.entity';
+import { RolePermissionEntity } from './entities/role-permission.entity';
+import { UserPermissionEntity } from './entities/user-permission.entity';
+import { UserRoleEntity } from './entities/user-role.entity';
+import { RoleEntity } from './entities/role.entity';
 import {
   AssignPermissionIdsDto,
   CreatePermissionDto,
   QueryPermissionDto,
   UpdatePermissionDto,
-} from './dto/permission.dto.js';
+} from './dto/permission.dto';
 
 @Injectable()
 export class PermissionService {

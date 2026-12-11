@@ -10,8 +10,8 @@ import {
   KgExtractionLlmOutput,
   normalizeEntityType,
   normalizeRelationType,
-} from './kg-extraction.schema.js';
-import { ExtractionResult } from './types/pipeline.types.js';
+} from './kg-extraction.schema';
+import { ExtractionResult } from './types/pipeline.types';
 
 /**
  * 实体 / 关系抽取服务
@@ -46,7 +46,7 @@ export class ExtractionService {
     const baseUrl =
       config.get<string>('OPENAI_BASE_URL') ||
       config.get<string>('LLM_BASE_URL') ||
-      'https://ws-b94dya4ch5k31mkj.cn-beijing.maas.aliyuncs.com/compatible-mode/v1';
+      'https://dashscope.aliyuncs.com/compatible-mode/v1';
     const model =
       config.get<string>('MODEL_NAME') ||
       config.get<string>('LLM_MODEL') ||

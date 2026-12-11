@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { ChunkHit } from '../pipeline/types/pipeline.types.js';
+import { ChunkHit } from '../pipeline/types/pipeline.types';
 
 interface DashScopeRerankResponse {
   output?: {
