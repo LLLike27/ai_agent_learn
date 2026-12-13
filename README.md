@@ -19,71 +19,72 @@ AI Agent 全栈学习与实战仓库，涵盖 **LangChain / LangGraph / DeepAgen
 
 | 目录 | 说明 | 核心技术 / 内容 |
 | --- | --- | --- |
-| [tool-test](./tool-test) | LangChain 基础与工具调用 | OpenAI / Anthropic 接入、文件/命令工具、本地 MCP Server、`@langchain/mcp-adapters`、React Todo 示例 |
-| [prompt-template-test](./prompt-template-test) | Prompt 模板编排 | `PromptTemplate`、`ChatPromptTemplate`、`FewShot`、`ExampleSelector`、`MessagesPlaceholder`、`PipelinePromptTemplate` |
-| [output-parser-test](./output-parser-test) | 结构化输出解析 | `JsonOutputParser`、`StructuredOutputParser`、`withStructuredOutput`、Tool Calls 参数解析 |
-| [runnable-test](./runnable-test) | Runnable 链式编排 | LCEL / Runnable 写法对比与实践 |
-| [memory-test](./memory-test) | 对话记忆基础 | 滑动窗口消息截断、本地 JSON 历史持久化、结合 Milvus 的历史记忆 |
+| [01-tool-test](./01-tool-test) | LangChain 基础与工具调用 | OpenAI / Anthropic 接入、文件/命令工具、本地 MCP Server、`@langchain/mcp-adapters`、React Todo 示例 |
+| [06-prompt-template-test](./06-prompt-template-test) | Prompt 模板编排 | `PromptTemplate`、`ChatPromptTemplate`、`FewShot`、`ExampleSelector`、`MessagesPlaceholder`、`PipelinePromptTemplate` |
+| [05-output-parser-test](./05-output-parser-test) | 结构化输出解析 | `JsonOutputParser`、`StructuredOutputParser`、`withStructuredOutput`、Tool Calls 参数解析 |
+| [07-runnable-test](./07-runnable-test) | Runnable 链式编排 | LCEL / Runnable 写法对比与实践 |
+| [04-memory-test](./04-memory-test) | 对话记忆基础 | 滑动窗口消息截断、本地 JSON 历史持久化、结合 Milvus 的历史记忆 |
 
 ### 2. RAG、检索与文档解析
 
 | 目录 | 说明 | 核心技术 / 内容 |
 | --- | --- | --- |
-| [rag-test](./rag-test) | RAG 基础与文本切分 | 文档加载（Cheerio）、`Character` / `RecursiveCharacter` / `Token` / Code / Markdown / LaTeX 切分器、Tiktoken |
-| [milvus-test](./milvus-test) | Milvus 向量库实战 | Milvus 增删改查、EPUB 电子书分块入库与 RAG 问答 |
-| [advanced-rag](./advanced-rag) | 进阶 RAG（Agentic RAG） | 基于 LangGraph + Milvus 的 Query Router、Multi-Hop 多跳检索、Web Fallback |
-| [neo4j-graphrag](./neo4j-graphrag) | 图数据库与 GraphRAG | Neo4j Cypher 实践、LangGraph + Neo4j GraphRAG |
-| [mineru-test](./mineru-test) | MinerU 文档解析 Demo | `axios` 调用 MinerU Agent 免 Token 解析与 Precise v4（单文件上传 / URL / 批量任务） |
+| [02-rag-test](./02-rag-test) | RAG 基础与文本切分 | 文档加载（Cheerio）、`Character` / `RecursiveCharacter` / `Token` / Code / Markdown / LaTeX 切分器、Tiktoken |
+| [03-milvus-test](./03-milvus-test) | Milvus 向量库实战 | Milvus 增删改查、EPUB 电子书分块入库与 RAG 问答 |
+| [15-advanced-rag](./15-advanced-rag) | 进阶 RAG（Agentic RAG） | 基于 LangGraph + Milvus 的 Query Router、Multi-Hop 多跳检索、Web Fallback |
+| [18-neo4j-graphrag](./18-neo4j-graphrag) | 图数据库与 GraphRAG | Neo4j Cypher 实践、LangGraph + Neo4j GraphRAG |
+| [31-mineru-test](./31-mineru-test) | MinerU 文档解析 Demo | `axios` 调用 MinerU Agent 免 Token 解析与 Precise v4（单文件上传 / URL / 批量任务） |
 
 ### 3. Agent 框架、工作流与长期记忆
 
 | 目录 | 说明 | 核心技术 / 内容 |
 | --- | --- | --- |
-| [langgraph-test](./langgraph-test) | LangGraph 状态机编排 | 基础图、条件路由、循环重试、Memory/SQLite Checkpointer、Human-in-the-loop `interrupt`、Multi-Agent Supervisor |
-| [deepagents-test](./deepagents-test) | DeepAgents 中间件实验 | `deepagents`、`createMiddleware` 生命周期钩子（`beforeAgent` / `beforeModel` / `afterModel` / `afterAgent`） |
-| [deep-research-assistant](./deep-research-assistant) | 深度研究助手 | DeepAgents 主从协作（`researcher` 子代理）、`@langchain/quickjs` 代码沙箱、联网搜索与调研报告输出 |
-| [mem0-test](./mem0-test) | Mem0 长期记忆 | `mem0ai` 本地 API、Scoped Memory、混合检索与 Redis 记忆代理 |
+| [14-langgraph-test](./14-langgraph-test) | LangGraph 状态机编排 | 基础图、条件路由、循环重试、Memory/SQLite Checkpointer、Human-in-the-loop `interrupt`、Multi-Agent Supervisor |
+| [20-deepagents-test](./20-deepagents-test) | DeepAgents 中间件实验 | `deepagents`、`createMiddleware` 生命周期钩子（`beforeAgent` / `beforeModel` / `afterModel` / `afterAgent`） |
+| [21-deep-research-assistant](./21-deep-research-assistant) | 深度研究助手 | DeepAgents 主从协作（`researcher` 子代理）、`@langchain/quickjs` 代码沙箱、联网搜索与调研报告输出 |
+| [25-mem0-test](./25-mem0-test) | Mem0 长期记忆 | `mem0ai` 本地 API、Scoped Memory、混合检索与 Redis 记忆代理 |
 
 ### 4. 可观测性与评测
 
 | 目录 | 说明 | 核心技术 / 内容 |
 | --- | --- | --- |
-| [langsmith-test](./langsmith-test) | LangSmith 追踪与评测 | `langsmith`、`openevals` 评测、Milvus RAG Agent CLI |
-| [langfuse-test](./langfuse-test) | Langfuse Trace 与评测 | OpenTelemetry + `@langfuse/langchain` 全链路追踪、`dataset.runExperiment` 离线评测 |
+| [19-langsmith-test](./19-langsmith-test) | LangSmith 追踪与评测 | `langsmith`、`openevals` 评测、Milvus RAG Agent CLI |
+| [30-langfuse-test](./30-langfuse-test) | Langfuse Trace 与评测 | OpenTelemetry + `@langfuse/langchain` 全链路追踪、`dataset.runExperiment` 离线评测 |
 
 ### 5. 多模态与语音交互
 
 | 目录 | 说明 | 核心技术 / 内容 |
 | --- | --- | --- |
-| [multi-modal-agent](./multi-modal-agent) | 多模态理解示例 | DashScope OpenAI 兼容接口实现图像、音频、视频理解及 STS 临时凭证获取 |
-| [tts-stt-test](./tts-stt-test) | 语音合成与识别脚本 | WebSocket 流式 TTS 语音合成、ASR 语音识别及联合测试 |
+| [28-multi-modal-agent](./28-multi-modal-agent) | 多模态理解示例 | DashScope OpenAI 兼容接口实现图像、音频、视频理解及 STS 临时凭证获取 |
+| [10-tts-stt-test](./10-tts-stt-test) | 语音合成与识别脚本 | WebSocket 流式 TTS 语音合成、ASR 语音识别及联合测试 |
 
 ### 6. 基础设施与中间件实验
 
 | 目录 | 说明 | 核心技术 / 内容 |
 | --- | --- | --- |
-| [es-test](./es-test) | Elasticsearch 实验 | Docker Compose 部署、索引创建与 CRUD 操作、配套学习笔记 |
-| [pgsql-test](./pgsql-test) | PostgreSQL 实验 | Docker Compose、Users / Conversations / Messages 建表与基础查询 |
-| [redis-test](./redis-test) | Redis 实验 | Redis 核心数据类型手册、Docker 环境及 DeepAgents + Redis 记忆集成 |
-| [rabbitmq-test](./rabbitmq-test) | RabbitMQ 消息队列 | `amqplib` 四种交换机模式（Fanout / Direct / Topic / Headers） |
-| [oss-test](./oss-test) | 对象存储上传实验 | 阿里云 OSS（`ali-oss`）、AWS S3 SDK（`@aws-sdk/client-s3`）、MinIO 上传示例 |
+| [17-es-test](./17-es-test) | Elasticsearch 实验 | Docker Compose 部署、索引创建与 CRUD 操作、配套学习笔记 |
+| [22-pgsql-test](./22-pgsql-test) | PostgreSQL 实验 | Docker Compose、Users / Conversations / Messages 建表与基础查询 |
+| [24-redis-test](./24-redis-test) | Redis 实验 | Redis 核心数据类型手册、Docker 环境及 DeepAgents + Redis 记忆集成 |
+| [27-rabbitmq-test](./27-rabbitmq-test) | RabbitMQ 消息队列 | `amqplib` 四种交换机模式（Fanout / Direct / Topic / Headers） |
+| [26-oss-test](./26-oss-test) | 对象存储上传实验 | 阿里云 OSS（`ali-oss`）、AWS S3 SDK（`@aws-sdk/client-s3`）、MinIO 上传示例 |
 
 ### 7. NestJS 后端与全栈实战
 
 | 目录 | 说明 | 核心技术 / 内容 |
 | --- | --- | --- |
-| [hello-nest-langchain](./hello-nest-langchain) | NestJS + LangChain 入门 | NestJS 集成 `@langchain/openai` 与 SSE 流式响应测试页 |
-| [typeorm-pg-crud](./typeorm-pg-crud) | NestJS + TypeORM + PG | 会话/消息 CRUD 与语义检索接口 |
-| [nest-dockerfile-test](./nest-dockerfile-test) | NestJS Docker 编排 | TypeORM + MySQL 的开发/生产多阶段 `Dockerfile` 与 Compose 配置 |
-| [cron-job-tool](./cron-job-tool) | 定时任务 AI Agent | `@nestjs/schedule` + `cron` 定时任务、邮件工具、联网搜索、用户 CRUD 工具与 SSE 测试 |
-| [asr-and-tts-nest-service](./asr-and-tts-nest-service) | 语音助手后端服务 | ASR 语音识别 + LangChain AI 对话 + WebSocket TTS 语音合成双通道流式 |
-| [ai-canvas](./ai-canvas) | AI 画布服务 | DashScope 图像生成、阿里云 OSS 签名直传与图片记录管理 |
-| [agui-backend](./agui-backend) | AG-UI 后端 | NestJS + Vercel AI SDK（`ai` / `@ai-sdk/langchain`）流式对话与工具调用 |
-| [agui-frontend](./agui-frontend) | AG-UI 前端 | React 19 + Vite + Tailwind CSS + `@ai-sdk/react` + Streamdown（代码/Mermaid 渲染） |
-| [knowledge-hub-backend](./knowledge-hub-backend) | 企业级 AI 知识库后端 | NestJS 全栈知识库系统（详见下方说明） |
-| [knowledge-hub-frontend](./knowledge-hub-frontend) | 知识库前端（预留目录） | 预留前端工程目录 |
+| [08-hello-nest-langchain](./08-hello-nest-langchain) | NestJS + LangChain 入门 | NestJS 集成 `@langchain/openai` 与 SSE 流式响应测试页 |
+| [23-typeorm-pg-crud](./23-typeorm-pg-crud) | NestJS + TypeORM + PG | 会话/消息 CRUD 与语义检索接口 |
+| [16-nest-dockerfile-test](./16-nest-dockerfile-test) | NestJS Docker 编排 | TypeORM + MySQL 的开发/生产多阶段 `Dockerfile` 与 Compose 配置 |
+| [09-cron-job-tool](./09-cron-job-tool) | 定时任务 AI Agent | `@nestjs/schedule` + `cron` 定时任务、邮件工具、联网搜索、用户 CRUD 工具与 SSE 测试 |
+| [11-asr-and-tts-nest-service](./11-asr-and-tts-nest-service) | 语音助手后端服务 | ASR 语音识别 + LangChain AI 对话 + WebSocket TTS 语音合成双通道流式 |
+| [29-ai-canvas](./29-ai-canvas) | AI 画布服务 | DashScope 图像生成、阿里云 OSS 签名直传与图片记录管理 |
+| [12-agui-backend](./12-agui-backend) | AG-UI 后端 | NestJS + Vercel AI SDK（`ai` / `@ai-sdk/langchain`）流式对话与工具调用 |
+| [13-agui-frontend](./13-agui-frontend) | AG-UI 前端 | React 19 + Vite + Tailwind CSS + `@ai-sdk/react` + Streamdown（代码/Mermaid 渲染） |
+| [32-knowledge-hub-backend](./32-knowledge-hub-backend) | 企业级 AI 知识库后端 | NestJS 全栈知识库系统（详见下方说明） |
+| [33-knowledge-hub-frontend-react](./33-knowledge-hub-frontend-react) | 知识库前端（React 19） | React 19 + Vite + Ant Design 6 + `@ai-sdk/react` + ECharts + KaTeX |
+| [34-knowledge-hub-frontend-vue](./34-knowledge-hub-frontend-vue) | 知识库前端（Vue 3） | Vite + Ant Design Vue + `@ai-sdk/vue` + unified/rehype 渲染 |
 
-#### 重点项目：`knowledge-hub-backend`
+#### 重点项目：`32-knowledge-hub-backend`
 
 面向企业知识管理与智能问答场景的后端服务，集成多套存储与检索基础设施：
 
@@ -100,7 +101,7 @@ AI Agent 全栈学习与实战仓库，涵盖 **LangChain / LangGraph / DeepAgen
 ### 环境要求
 
 - **Node.js**: 22.x
-- **包管理器**: `pnpm`（多数子项目使用 `pnpm-lock.yaml`；`mineru-test` 可使用 `npm` 或 `pnpm`）
+- **包管理器**: `pnpm`（多数子项目使用 `pnpm-lock.yaml`；`31-mineru-test` 可使用 `npm` 或 `pnpm`）
 - **Docker / Docker Compose**: 用于启动 PostgreSQL、Milvus、Elasticsearch、Redis、RabbitMQ、Neo4j 等本地依赖服务
 
 ### 通用运行步骤
@@ -133,7 +134,7 @@ node src/<script-name>.mjs
 # 启动 NestJS 后端（以具体 package.json 为准）
 pnpm run start:dev
 
-# 启动 Vite 前端（如 agui-frontend）
+# 启动 Vite 前端（如 13-agui-frontend）
 pnpm run dev
 ```
 

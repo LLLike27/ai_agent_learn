@@ -4,10 +4,10 @@
   "description": "AI Agent 学习项目 - 使用 LangChain + MCP + Anthropic API",
   "main": "index.js",
   "scripts": {
-    "test:hello": "node tool-test/src/hello-langchain.mjs",
-    "test:anthropic": "node tool-test/src/test-anthropic.mjs",
-    "test:mcp": "node tool-test/src/mcp-test.mjs",
-    "test:langchain-mcp": "node tool-test/src/langchain-mcp-test.mjs"
+    "test:hello": "node 01-tool-test/src/hello-langchain.mjs",
+    "test:anthropic": "node 01-tool-test/src/test-anthropic.mjs",
+    "test:mcp": "node 01-tool-test/src/mcp-test.mjs",
+    "test:langchain-mcp": "node 01-tool-test/src/langchain-mcp-test.mjs"
   },
   "keywords": [
     "ai",
